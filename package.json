@@ -22,7 +22,7 @@
     "test:queue": "node tests/queue-recovery.mjs",
     "paper": "node tests/paper-stats.mjs && cd paper && tectonic -X compile paper.tex && cp paper.pdf Evolve-paper.pdf && echo \"paper/Evolve-paper.pdf\"",
     "paper:draft": "PAPER_DRAFT=1 node tests/paper-stats.mjs && cd paper && tectonic -X compile paper.tex",
-    "paper:eval": "nohup ./tests/paper-eval.sh > tests/results/paper-eval.log 2>&1 &",
+    "paper:eval": "nohup ./tests/paper-eval.sh >> tests/results/paper-eval.log 2>&1 &",
     "paper:journal": "node tests/paper-stats.mjs && cd paper && tectonic -X compile journal.tex && cp journal.pdf Evolve-journal.pdf && echo \"paper/Evolve-journal.pdf\""
   },
   "dependencies": {
