@@ -6,4 +6,3 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
-paper/orchestra/out/
