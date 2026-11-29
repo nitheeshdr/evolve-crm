@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens: "paper & ink" language (see docs/PROJECT.md).
+   Themes via class on <html>: light (default) | cream | dark.
+   Accents via data-accent on <html>.
+   ------------------------------------------------------------------ */
+:root {
+  --paper: #ffffff; --side: #f7f7f7; --raised: #ffffff;
+  --ink: #242424; --ink-2: #5c5c5c; --ink-3: #707070; --ink-4: #8f8f8f;
+  --line: #ebebeb; --line-2: #dedede; --line-3: #8f8f8f;
+  --hover: #2424240d; --press: #24242414;
+  --coral: #dd7b5e; --coral-wash: #dd7b5e17;
+  --critical: #bc2a41; --critical-wash: #bc2a411a;
+  --success: #2d8659; --overdue: #b5593a;
+  --urgent: #c0392b; --high: #d68910; --medium: #6c7a89; --low: #5dade2;
+  --f-blue: #5b7fa6; --f-green: #6f8f62; --f-amber: #c2923a; --f-red: #b9614f;
+  --f-violet: #8a73a8; --f-pink: #b86e8c; --f-slate: #7a8088;
+  --accent-color: var(--ink); --data: #2f7ab0;
+  --shadow-pop: 0 1px 2px #0000000f, 0 8px 28px #0000001a;
+  color-scheme: light;
+}
+.cream {
+  --paper: #f5f4eb; --side: #efeee5; --raised: #fbfaf5;
+  --ink: #23221e; --ink-2: #5b5a54; --ink-3: #6b6a63; --ink-4: #89887f;
+  --line: #e4e3da; --line-2: #d5d4cb; --line-3: #89887f;
+  --hover: #23221e0d; --press: #23221e16;
+  --shadow-pop: 0 1px 2px #3a301a12, 0 8px 28px #3a301a1c;
+}
+.dark {
+  --paper: #191919; --side: #202020; --raised: #232323;
+  --ink: #ebebeb; --ink-2: #b3b3b3; --ink-3: #8a8a8a; --ink-4: #737373;
+  --line: #ffffff14; --line-2: #ffffff21; --line-3: #ffffff57;
+  --hover: #ffffff0d; --press: #ffffff17;
+  --coral: #f0997e; --coral-wash: #f0997e1a;
+  --critical: #f47682; --critical-wash: #f476821a;
+  --success: #3dba77; --overdue: #e07050;
+  --urgent: #e05545; --high: #e8a830; --medium: #8a9baa; --low: #6dc0ed;
+  --data: #7dbbe8;
+  --shadow-pop: 0 1px 2px #0000004d, 0 10px 30px #00000073;
+  color-scheme: dark;
+}
+[data-accent="ocean"] { --accent-color: #2f6fd0; --data: #2f6fd0; }
+[data-accent="grove"] { --accent-color: #2e7d4f; --data: #2e7d4f; }
+[data-accent="iris"]  { --accent-color: #6a4fd6; --data: #6a4fd6; }
+[data-accent="rose"]  { --accent-color: #c0396f; --data: #c0396f; }
+[data-accent="teal"]  { --accent-color: #0f7c78; --data: #0f7c78; }
+[data-accent="slate"] { --accent-color: #4f6077; --data: #4f6077; }
+.dark[data-accent="ocean"] { --accent-color: #6aa5f5; --data: #6aa5f5; }
+.dark[data-accent="grove"] { --accent-color: #55b783; --data: #55b783; }
+.dark[data-accent="iris"]  { --accent-color: #a08cf6; --data: #a08cf6; }
+.dark[data-accent="rose"]  { --accent-color: #ee78a6; --data: #ee78a6; }
+.dark[data-accent="teal"]  { --accent-color: #4cc0b9; --data: #4cc0b9; }
+.dark[data-accent="slate"] { --accent-color: #9fb0c6; --data: #9fb0c6; }
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-side: var(--side);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-coral: var(--coral);
+  --color-coral-wash: var(--coral-wash);
+  --color-critical: var(--critical);
+  --color-critical-wash: var(--critical-wash);
+  --color-success: var(--success);
+  --color-accent: var(--accent-color);
+  --color-data: var(--data);
+  --color-f-blue: var(--f-blue);
+  --color-f-green: var(--f-green);
+  --color-f-amber: var(--f-amber);
+  --color-f-red: var(--f-red);
+  --color-f-violet: var(--f-violet);
+  --color-f-pink: var(--f-pink);
+  --color-f-slate: var(--f-slate);
+  --font-sans: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --radius-ctl: 8px;
+  --radius-tile: 10px;
+  --radius-card: 12px;
+  --radius-hero: 14px;
+  --radius-dlg: 16px;
+  --shadow-pop: var(--shadow-pop);
+  --ease-out-soft: cubic-bezier(.2, .7, .2, 1);
+}
+
+@layer base {
+  html, body { background: var(--paper); color: var(--ink); }
+  body { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid color-mix(in srgb, var(--data) 55%, transparent); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--data) 22%, transparent); }
+}
+
+/* ---------- Studio chat animations ---------- */
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--coral) 0%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--coral) 18%, transparent); } }
+.anim-fade-up { animation: fade-up .35s var(--ease-out-soft, ease) both; }
+.anim-pop { animation: pop .35s ease both; }
+.anim-glow { animation: glow 2s ease-in-out infinite; }
+.shimmer-text {
+  background: linear-gradient(90deg, var(--ink-3) 25%, var(--ink) 50%, var(--ink-3) 75%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 2.2s linear infinite;
+}
+.caret::after { content: '▍'; margin-left: 1px; color: var(--coral); animation: blink 1s steps(1) infinite; }
+.typing-dots span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; border-radius: 9999px; background: var(--ink-3); animation: dot 1.2s infinite; }
+.typing-dots span:nth-child(2) { animation-delay: .15s; } .typing-dots span:nth-child(3) { animation-delay: .3s; }
+.tok-kw { color: var(--f-violet); } .tok-str { color: var(--f-green); } .tok-num { color: var(--f-amber); }
+.tok-com { color: var(--ink-4); font-style: italic; } .tok-tag { color: var(--f-blue); }
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up, .anim-pop, .anim-glow, .shimmer-text, .typing-dots span, .caret::after { animation: none !important; }
+  .shimmer-text { color: var(--ink-2); background: none; }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--coral) 35%, transparent); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 5px color-mix(in srgb, var(--coral) 0%, transparent); }
+}
+.anim-breathe { animation: breathe 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-breathe { animation: none !important; } }

@@ -1,0 +1,15 @@
+node_modules
+.next
+dist
+.env
+.env.*
+!.env.example
+*.log
+tests
+docs
+infra
+sandbox
+scripts
+README.md
+*.tsbuildinfo
+uicheck/node_modules

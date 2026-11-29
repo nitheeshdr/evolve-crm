@@ -1,0 +1,224 @@
+{
+  "at": "2026-11-29T08:55:27.493Z",
+  "source": "tests/results/runs/main-gpt-oss-120b.json",
+  "accepted": 27,
+  "total": 27,
+  "rows": [
+    {
+      "id": "R01",
+      "category": "fields",
+      "target": "fields:companies",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R02",
+      "category": "fields",
+      "target": "fields:contacts",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R03",
+      "category": "fields",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R04",
+      "category": "fields",
+      "target": "record-tab:tickets",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R05",
+      "category": "fields",
+      "target": "fields:leads",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R06",
+      "category": "fields",
+      "target": "fields:products",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R07",
+      "category": "fields",
+      "target": "fields:companies",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R08",
+      "category": "fields",
+      "target": "fields:contacts",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R09",
+      "category": "fields",
+      "target": "fields:quotes",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R11",
+      "category": "page",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R12",
+      "category": "page",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R13",
+      "category": "page",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R14",
+      "category": "page",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R15",
+      "category": "page",
+      "target": "page",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R23",
+      "category": "record-tab",
+      "target": "record-tab:contacts",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R24",
+      "category": "record-tab",
+      "target": "record-tab:companies",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R25",
+      "category": "record-tab",
+      "target": "record-tab:deals",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R26",
+      "category": "record-tab",
+      "target": "record-tab:tickets",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R27",
+      "category": "record-tab",
+      "target": "record-tab:contacts",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R31",
+      "category": "widget",
+      "target": "widget:dashboard",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R32",
+      "category": "widget",
+      "target": "widget:dashboard",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R33",
+      "category": "widget",
+      "target": "widget:dashboard",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R34",
+      "category": "widget",
+      "target": "widget:dashboard",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R35",
+      "category": "widget",
+      "target": "widget:dashboard",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R39",
+      "category": "replace",
+      "target": "replace:leads",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R40",
+      "category": "replace",
+      "target": "replace:contacts",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    },
+    {
+      "id": "R41",
+      "category": "replace",
+      "target": "replace:tickets",
+      "outcome": "accepted",
+      "gate": null,
+      "error": null
+    }
+  ]
+}

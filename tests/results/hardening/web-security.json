@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-29T09:03:49.553Z",
+  "passed": 22,
+  "total": 22,
+  "results": [
+    {
+      "name": "CSP header present",
+      "pass": true
+    },
+    {
+      "name": "CSP blocks framing (frame-ancestors 'none')",
+      "pass": true
+    },
+    {
+      "name": "X-Frame-Options DENY",
+      "pass": true
+    },
+    {
+      "name": "X-Content-Type-Options nosniff",
+      "pass": true
+    },
+    {
+      "name": "Referrer-Policy set",
+      "pass": true
+    },
+    {
+      "name": "X-Powered-By hidden",
+      "pass": true
+    },
+    {
+      "name": "unauthenticated /dashboard redirects to /login",
+      "pass": true
+    },
+    {
+      "name": "unauthenticated API returns 401",
+      "pass": true
+    },
+    {
+      "name": "short password rejected",
+      "pass": true
+    },
+    {
+      "name": "breached password rejected (HaveIBeenPwned)",
+      "pass": true
+    },
+    {
+      "name": "request from untrusted origin rejected (CSRF)",
+      "pass": true
+    },
+    {
+      "name": "sign-up works for strong passwords",
+      "pass": true
+    },
+    {
+      "name": "each user creates an org",
+      "pass": true
+    },
+    {
+      "name": "each org was provisioned its own tenant",
+      "pass": true
+    },
+    {
+      "name": "Alice sees her own data",
+      "pass": true
+    },
+    {
+      "name": "Alice does NOT see Bob's data",
+      "pass": true
+    },
+    {
+      "name": "Bob does NOT see Alice's data",
+      "pass": true
+    },
+    {
+      "name": "Alice cannot switch into Bob's org",
+      "pass": true
+    },
+    {
+      "name": "after the attempt Alice still only sees her org",
+      "pass": true
+    },
+    {
+      "name": "Alice cannot read Bob's org details",
+      "pass": true
+    },
+    {
+      "name": "failed logins rate limited even with spoofed X-Forwarded-For / X-Real-IP",
+      "pass": true
+    },
+    {
+      "name": "web container has no published host port (proxy is the only entry)",
+      "pass": true
+    }
+  ]
+}

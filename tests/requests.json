@@ -1,0 +1,302 @@
+[
+  {
+    "id": "R01",
+    "category": "fields",
+    "expected_target": "fields:companies",
+    "prompt": "Add GST number and PAN number fields to companies"
+  },
+  {
+    "id": "R02",
+    "category": "fields",
+    "expected_target": "fields:contacts",
+    "prompt": "Add a WhatsApp number and preferred language field to contacts"
+  },
+  {
+    "id": "R03",
+    "category": "fields",
+    "expected_target": "fields:deals",
+    "prompt": "Add a 'competitor' field and a 'next step' field to deals"
+  },
+  {
+    "id": "R04",
+    "category": "fields",
+    "expected_target": "fields:tickets",
+    "prompt": "Add a 'channel' field to tickets (email, phone, chat, walk-in)"
+  },
+  {
+    "id": "R05",
+    "category": "fields",
+    "expected_target": "fields:leads",
+    "prompt": "Add a budget amount and timeline field to leads"
+  },
+  {
+    "id": "R06",
+    "category": "fields",
+    "expected_target": "fields:products",
+    "prompt": "Add HSN code and stock quantity fields to products"
+  },
+  {
+    "id": "R07",
+    "category": "fields",
+    "expected_target": "fields:companies",
+    "prompt": "Add annual revenue and number of employees to companies"
+  },
+  {
+    "id": "R08",
+    "category": "fields",
+    "expected_target": "fields:contacts",
+    "prompt": "Add date of birth and anniversary date to contacts"
+  },
+  {
+    "id": "R09",
+    "category": "fields",
+    "expected_target": "fields:quotes",
+    "prompt": "Add a payment terms field to quotes (e.g. Net 30)"
+  },
+  {
+    "id": "R10",
+    "category": "fields",
+    "expected_target": "fields:deals",
+    "prompt": "Add a 'deal source' field to deals with values inbound, outbound, partner"
+  },
+  {
+    "id": "R11",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create an expense approvals page: anyone submits an expense with amount and reason; expenses above 50000 need approval and I can approve or reject them"
+  },
+  {
+    "id": "R12",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "I need an invoices page: create invoices for a company with amount, due date and status (draft/sent/paid), list them and mark them paid"
+  },
+  {
+    "id": "R13",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Add a field-visit log page where sales reps record visit date, company, location and outcome"
+  },
+  {
+    "id": "R14",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create a simple inventory page to track stock-in and stock-out movements per product and show current stock"
+  },
+  {
+    "id": "R15",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Add a commission calculator page: pick a won deal and a percentage and save the commission records"
+  },
+  {
+    "id": "R16",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create a holiday calendar page where admins add company holidays with a name and date"
+  },
+  {
+    "id": "R17",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Add a page to manage partner/reseller companies with their discount percentage and region"
+  },
+  {
+    "id": "R18",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create a customer feedback page to record NPS scores (0-10) with a comment per contact and show the average"
+  },
+  {
+    "id": "R19",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Add a page for recurring service contracts with start date, renewal date and annual value, highlighting renewals in the next 30 days"
+  },
+  {
+    "id": "R20",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create a purchase orders page with supplier name, items description, amount and status"
+  },
+  {
+    "id": "R21",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Add a meeting minutes page where I can record attendees, decisions and action items for a deal"
+  },
+  {
+    "id": "R22",
+    "category": "page",
+    "expected_target": "page",
+    "prompt": "Create a price list page that lets me maintain special prices per company for products"
+  },
+  {
+    "id": "R23",
+    "category": "record-tab",
+    "expected_target": "record-tab:contacts",
+    "prompt": "Add a tab on each contact to track their birthday and anniversary, and let me edit them"
+  },
+  {
+    "id": "R24",
+    "category": "record-tab",
+    "expected_target": "record-tab:companies",
+    "prompt": "Add a tab on each company listing its GST filings with period, amount and filed date"
+  },
+  {
+    "id": "R25",
+    "category": "record-tab",
+    "expected_target": "record-tab:deals",
+    "prompt": "Add a tab on deals for a requirements checklist where I can add items and tick them off"
+  },
+  {
+    "id": "R26",
+    "category": "record-tab",
+    "expected_target": "record-tab:tickets",
+    "prompt": "Add a tab on tickets to log time spent in minutes with a note, and show total time"
+  },
+  {
+    "id": "R27",
+    "category": "record-tab",
+    "expected_target": "record-tab:contacts",
+    "prompt": "Add a tab on contacts to store family members' names and relationship"
+  },
+  {
+    "id": "R28",
+    "category": "record-tab",
+    "expected_target": "record-tab:companies",
+    "prompt": "Add a tab on companies to keep a list of their branch offices with city and phone"
+  },
+  {
+    "id": "R29",
+    "category": "record-tab",
+    "expected_target": "record-tab:deals",
+    "prompt": "Add a tab on deals to track competitor quotes with competitor name and price"
+  },
+  {
+    "id": "R30",
+    "category": "record-tab",
+    "expected_target": "record-tab:tickets",
+    "prompt": "Add a tab on tickets for internal notes that are separate from the description"
+  },
+  {
+    "id": "R31",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Show a dashboard widget with the number of tickets opened this week by priority"
+  },
+  {
+    "id": "R32",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Add a home widget listing the 5 largest open deals"
+  },
+  {
+    "id": "R33",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Add a widget showing how many leads came in today, this week and this month"
+  },
+  {
+    "id": "R34",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Show a widget with contacts whose birthday is this month"
+  },
+  {
+    "id": "R35",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Add a dashboard widget showing deals expected to close in the next 14 days"
+  },
+  {
+    "id": "R36",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Show a widget with overdue activities grouped by owner"
+  },
+  {
+    "id": "R37",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Add a widget showing quotes that were sent but not accepted in the last 30 days"
+  },
+  {
+    "id": "R38",
+    "category": "widget",
+    "expected_target": "widget:dashboard",
+    "prompt": "Show a small widget with the total value of won deals this quarter"
+  },
+  {
+    "id": "R39",
+    "category": "replace",
+    "expected_target": "replace:leads",
+    "prompt": "Replace the leads page with a table grouped by source, with a filter for status"
+  },
+  {
+    "id": "R40",
+    "category": "replace",
+    "expected_target": "replace:contacts",
+    "prompt": "Change the contacts page into a card grid with name, company and phone, and a search box"
+  },
+  {
+    "id": "R41",
+    "category": "replace",
+    "expected_target": "replace:tickets",
+    "prompt": "Make the tickets page a board with columns open, pending, resolved and closed where I can move tickets"
+  },
+  {
+    "id": "R42",
+    "category": "replace",
+    "expected_target": "replace:activities",
+    "prompt": "Show the activities page as a simple to-do list where I can add a task and tick it off"
+  },
+  {
+    "id": "R43",
+    "category": "replace",
+    "expected_target": "replace:companies",
+    "prompt": "Change the companies page to show each company with its number of contacts and open deals"
+  },
+  {
+    "id": "R44",
+    "category": "replace",
+    "expected_target": "replace:reports",
+    "prompt": "Replace the reports page with a single table of revenue won per month for the last 6 months"
+  },
+  {
+    "id": "R45",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Add a lead assignment page that round-robin assigns unassigned leads to a list of rep names I maintain"
+  },
+  {
+    "id": "R46",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Create an approval queue for discounts: reps request a discount on a quote and a manager approves or rejects it"
+  },
+  {
+    "id": "R47",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Add an onboarding checklist page for new customers with standard steps and completion status per company"
+  },
+  {
+    "id": "R48",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Create a page to log customer complaints, auto-calculating a due date 2 days after creation, and flag overdue ones"
+  },
+  {
+    "id": "R49",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Add a page to schedule follow-up emails (subject, contact, send date) and show which are due today"
+  },
+  {
+    "id": "R50",
+    "category": "workflow",
+    "expected_target": "page",
+    "prompt": "Create a referral tracker: record which contact referred which lead and show a leaderboard of referrers"
+  }
+]

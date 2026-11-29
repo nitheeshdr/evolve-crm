@@ -1,0 +1,93 @@
+=== 2026-11-28 21:51:24 models-gpt-oss-20b
+[models-gpt-oss-20b] model=openai/gpt-oss-20b done=0/8
+R01 failed    attempts=3 125.5s tokens=18132 static>static>static
+R02 succeeded attempts=1 39.4s tokens=6106 
+R11 succeeded attempts=2 88.9s tokens=14479 tests
+R12 succeeded attempts=1 38.1s tokens=7266 
+R23 failed    attempts=3 189.5s tokens=12343 static>static>llm
+R24 failed    attempts=3 195.5s tokens=12670 static>llm>tests
+R31 succeeded attempts=1 34.7s tokens=4588 
+R39 failed    attempts=3 120.7s tokens=22162 static>static>static
+[models-gpt-oss-20b] complete: success 4/8, first-try 3
+=== 2026-11-28 22:05:39 models-qwen3.8-27b
+[models-qwen3.8-27b] model=qwen/qwen3.8-27b done=0/8
+R01 succeeded attempts=1 4.4s tokens=3755 
+R02 succeeded attempts=1 39.3s tokens=4359 
+R11 failed    attempts=2 122.9s tokens=4990 ui>llm
+R12 failed    attempts=1 63.9s tokens=0 llm
+R23 failed    attempts=1 63.9s tokens=0 llm
+R24 succeeded attempts=1 54.5s tokens=5286 
+R31 failed    attempts=1 63.8s tokens=0 llm
+R39 failed    attempts=1 64.3s tokens=0 llm
+[models-qwen3.8-27b] complete: success 3/8, first-try 3
+=== 2026-11-28 22:14:02 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=5/25
+R11 succeeded attempts=1 7.8s tokens=5154 
+R12 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-28 22:43:10 models-gpt-oss-20b
+[models-gpt-oss-20b] model=openai/gpt-oss-20b done=8/8
+[models-gpt-oss-20b] complete: success 4/8, first-try 3
+=== 2026-11-28 22:43:16 models-qwen3.8-27b
+[models-qwen3.8-27b] model=qwen/qwen3.8-27b done=8/8
+[models-qwen3.8-27b] complete: success 3/8, first-try 3
+=== 2026-11-28 22:43:22 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=6/25
+R12 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 04:30:45 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=6/25
+file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39
+    if (Date.now() - t0 > timeoutMs) throw new Error(`job ${jobId} timed out`);
+                                           ^
+
+Error: job a006e4bc-7ffa-4ffa-9e41-2498a1c4dfc7 timed out
+    at waitJob (file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39:44)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/run-eval.mjs:39:13
+
+Node.js v24.21.0
+runner error (1); retrying in 2 min
+=== 2026-11-29 05:21:20 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=6/25
+R12 succeeded attempts=1 262.5s tokens=5643 
+file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39
+    if (Date.now() - t0 > timeoutMs) throw new Error(`job ${jobId} timed out`);
+                                           ^
+
+Error: job 5d08d162-b58f-45c3-9f30-33c9cb10b3e9 timed out
+    at waitJob (file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39:44)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/run-eval.mjs:39:13
+
+Node.js v24.21.0
+runner error (1); retrying in 2 min
+=== 2026-11-29 06:46:07 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=7/25
+R13 succeeded attempts=1 675.2s tokens=5672 
+R14 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 12:43:54 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=8/25
+R14 succeeded attempts=2 48.5s tokens=12665 tests
+R15 succeeded attempts=2 75.5s tokens=13510 tests
+R23 succeeded attempts=3 142.2s tokens=17204 static>tests
+R24 succeeded attempts=1 19.1s tokens=6765 
+R25 succeeded attempts=1 4.7s tokens=4810 
+R26 succeeded attempts=1 6.2s tokens=6489 
+R27 succeeded attempts=1 30.5s tokens=6088 
+R31 succeeded attempts=1 3.8s tokens=4339 
+R32 succeeded attempts=1 44.8s tokens=5168 
+R33 succeeded attempts=3 218.1s tokens=8557 tests>llm
+R34 succeeded attempts=1 7.7s tokens=5443 
+R35 succeeded attempts=1 19.3s tokens=4342 
+R39 succeeded attempts=2 127.4s tokens=7555 llm
+R40 succeeded attempts=1 60.4s tokens=6488 
+R41 succeeded attempts=1 47.0s tokens=5495 
+R45 failed    attempts=3 129.5s tokens=12198 tests>ui>llm
+R46 failed    attempts=3 222.2s tokens=14309 static>llm>static
+[main-gpt-oss-120b] complete: success 27/29, first-try 19
+=== 2026-11-29 13:05:10 abl-norepair
+[abl-norepair] model=openai/gpt-oss-120b done=0/8
+R01 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min

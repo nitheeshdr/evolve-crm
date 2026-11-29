@@ -1,0 +1,50 @@
+# Production overrides. Use with:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Requires in .env: NODE_ENV=production, APP_URL=https://<domain>, SITE_ADDRESS=<domain>,
+# EVOLVE_RESEARCH_MODE=false, EVOLVE_SEED_DEMO=false. See docs/DEPLOY.md.
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  postgres:
+    <<: *logging
+    ports: !reset []          # never expose the database
+    mem_limit: 1g
+
+  sandbox:
+    <<: *logging
+    # gVisor: generated code runs against a user-space kernel (install runsc on the host first).
+    runtime: ${SANDBOX_RUNTIME:-runsc}
+    mem_limit: 512m
+    cpus: 1.0
+
+  uicheck:
+    <<: *logging
+    runtime: ${SANDBOX_RUNTIME:-runsc}   # untrusted UI code runs in Chromium here too
+
+  engine:
+    <<: *logging
+    ports: !reset []          # internal only; web reaches it over the docker network
+    environment:
+      NODE_ENV: production
+      # Refuse to start if the sandbox does not report gVisor (set false only if you accept the host kernel).
+      SANDBOX_REQUIRE_GVISOR: ${SANDBOX_REQUIRE_GVISOR:-true}
+      EVOLVE_RESEARCH_MODE: "false"
+      EVOLVE_SEED_DEMO: "false"
+    mem_limit: 768m
+
+  web:
+    <<: *logging
+    environment:
+      NODE_ENV: production
+    mem_limit: 768m
+
+  proxy:
+    <<: *logging
+    ports: !override
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+      - "0.0.0.0:443:443/udp"

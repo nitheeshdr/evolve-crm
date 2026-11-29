@@ -1,0 +1,50 @@
+[
+  {
+    "change": "additive column",
+    "sql": "ALTER TABLE contacts ADD COLUMN whatsapp text;",
+    "core_ok": true,
+    "survived": 5,
+    "total": 5,
+    "broken": ""
+  },
+  {
+    "change": "additive NOT NULL with default",
+    "sql": "ALTER TABLE contacts ADD COLUMN segment text NOT NULL DEFAULT 'smb';",
+    "core_ok": true,
+    "survived": 5,
+    "total": 5,
+    "broken": ""
+  },
+  {
+    "change": "widen numeric type",
+    "sql": "ALTER TABLE deals ALTER COLUMN value TYPE numeric(18,2);",
+    "core_ok": true,
+    "survived": 5,
+    "total": 5,
+    "broken": ""
+  },
+  {
+    "change": "rename column",
+    "sql": "ALTER TABLE companies RENAME COLUMN domain TO website;",
+    "core_ok": false,
+    "survived": 4,
+    "total": 5,
+    "broken": "company-sites"
+  },
+  {
+    "change": "drop column",
+    "sql": "ALTER TABLE contacts DROP COLUMN title;",
+    "core_ok": false,
+    "survived": 4,
+    "total": 5,
+    "broken": "contact-titles"
+  },
+  {
+    "change": "rename table",
+    "sql": "ALTER TABLE companies RENAME TO accounts;",
+    "core_ok": false,
+    "survived": 2,
+    "total": 5,
+    "broken": "company-sites gst-field visit-log"
+  }
+]

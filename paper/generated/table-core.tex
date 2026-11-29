@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{RQ5: candidate core changes evaluated on staging replicas of a tenant with five add-ons.}
+\label{tab:core}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.34\columnwidth}ccp{0.30\columnwidth}@{}}
+\toprule
+Core change & Core gate & Add-ons OK & Broken add-ons \\
+\midrule
+additive column & pass & 5/5 & -- \\
+additive NOT NULL with default & pass & 5/5 & -- \\
+widen numeric type & pass & 5/5 & -- \\
+rename column & fail & 4/5 & \texttt{\scriptsize company-sites} \\
+drop column & fail & 4/5 & \texttt{\scriptsize contact-titles} \\
+rename table & fail & 2/5 & \texttt{\scriptsize company-sites, gst-field, visit-log} \\
+\bottomrule
+\end{tabular}
+\end{table}

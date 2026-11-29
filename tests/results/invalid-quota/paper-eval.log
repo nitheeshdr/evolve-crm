@@ -1,0 +1,85 @@
+=== 16:05:00 full-gpt-oss-120b
+R01#1 succeeded attempts=1 13.0s tokens=5371 
+R02#1 succeeded attempts=1 21.5s tokens=5391 
+R03#1 succeeded attempts=2 87.1s tokens=12489 tests
+R04#1 succeeded attempts=1 35.3s tokens=5408 
+R05#1 succeeded attempts=2 83.4s tokens=12065 tests
+R06#1 succeeded attempts=1 43.5s tokens=5759 
+R07#1 succeeded attempts=2 93.1s tokens=9742 migration
+R08#1 succeeded attempts=1 32.2s tokens=6041 
+R09#1 succeeded attempts=1 29.3s tokens=5753 
+R10#1 failed    attempts=2 45.0s tokens=5219 ui>llm
+R11#1 failed    attempts=1 25.3s tokens=0 llm
+R12#1 failed    attempts=1 0.1s tokens=0 llm
+R13#1 failed    attempts=1 0.1s tokens=0 llm
+R14#1 succeeded attempts=1 10.4s tokens=5819 
+R15#1 failed    attempts=1 0.2s tokens=0 llm
+R16#1 failed    attempts=1 0.1s tokens=0 llm
+R17#1 failed    attempts=1 0.1s tokens=0 llm
+R18#1 failed    attempts=1 0.1s tokens=0 llm
+R19#1 failed    attempts=1 0.1s tokens=0 llm
+R20#1 failed    attempts=1 0.1s tokens=0 llm
+R21#1 failed    attempts=1 0.1s tokens=0 llm
+R22#1 failed    attempts=1 0.1s tokens=0 llm
+R23#1 failed    attempts=1 0.1s tokens=0 llm
+R24#1 failed    attempts=1 0.1s tokens=0 llm
+R25#1 failed    attempts=1 0.1s tokens=0 llm
+R26#1 failed    attempts=1 0.1s tokens=0 llm
+R27#1 failed    attempts=1 0.1s tokens=0 llm
+R28#1 failed    attempts=1 0.1s tokens=0 llm
+R29#1 failed    attempts=1 0.1s tokens=0 llm
+R30#1 failed    attempts=1 0.1s tokens=0 llm
+R31#1 failed    attempts=1 0.1s tokens=0 llm
+R32#1 failed    attempts=1 0.1s tokens=0 llm
+R33#1 failed    attempts=1 0.1s tokens=0 llm
+R34#1 failed    attempts=1 0.1s tokens=0 llm
+R35#1 failed    attempts=1 0.1s tokens=0 llm
+R36#1 failed    attempts=1 0.1s tokens=0 llm
+R37#1 failed    attempts=1 0.2s tokens=0 llm
+R38#1 failed    attempts=1 0.1s tokens=0 llm
+R39#1 failed    attempts=1 0.1s tokens=0 llm
+R40#1 failed    attempts=1 0.1s tokens=0 llm
+R41#1 failed    attempts=1 0.1s tokens=0 llm
+R42#1 failed    attempts=1 0.1s tokens=0 llm
+R43#1 failed    attempts=1 0.1s tokens=0 llm
+R44#1 failed    attempts=1 0.1s tokens=0 llm
+R45#1 failed    attempts=1 0.1s tokens=0 llm
+R46#1 failed    attempts=1 0.2s tokens=0 llm
+R47#1 failed    attempts=1 0.1s tokens=0 llm
+R48#1 failed    attempts=1 0.1s tokens=0 llm
+R49#1 failed    attempts=1 0.2s tokens=0 llm
+R50#1 failed    attempts=1 0.1s tokens=0 llm
+
+success 10/50  first-try 7/50
+saved tests/results/full-gpt-oss-120b-2026-11-28T16-15-27-028Z.csv
+=== 16:15:27 norepair-gpt-oss-120b
+R01#1 failed    attempts=1 0.3s tokens=0 llm
+R02#1 failed    attempts=1 0.1s tokens=0 llm
+R04#1 failed    attempts=1 0.1s tokens=0 llm
+R11#1 failed    attempts=1 0.1s tokens=0 llm
+R12#1 failed    attempts=1 0.1s tokens=0 llm
+R18#1 failed    attempts=1 0.1s tokens=0 llm
+R23#1 failed    attempts=1 0.1s tokens=0 llm
+R24#1 failed    attempts=1 0.1s tokens=0 llm
+R26#1 failed    attempts=1 0.1s tokens=0 llm
+R31#1 failed    attempts=1 0.1s tokens=0 llm
+R32#1 failed    attempts=1 0.1s tokens=0 llm
+R35#1 failed    attempts=1 0.1s tokens=0 llm
+R39#1 failed    attempts=1 0.1s tokens=0 llm
+R41#1 failed    attempts=1 0.1s tokens=0 llm
+R43#1 failed    attempts=1 0.1s tokens=0 llm
+
+success 0/15  first-try 0/15
+saved tests/results/norepair-gpt-oss-120b-2026-11-28T16-16-06-201Z.csv
+=== 16:16:06 nostaging-gpt-oss-120b
+R01#1 failed    attempts=1 0.2s tokens=0 llm
+R02#1 failed    attempts=1 0.1s tokens=0 llm
+R04#1 failed    attempts=1 0.1s tokens=0 llm
+R11#1 failed    attempts=1 0.1s tokens=0 llm
+R12#1 failed    attempts=1 0.1s tokens=0 llm
+R18#1 failed    attempts=1 0.1s tokens=0 llm
+R23#1 failed    attempts=1 0.1s tokens=0 llm
+R24#1 failed    attempts=1 0.1s tokens=0 llm
+R26#1 failed    attempts=1 0.1s tokens=0 llm
+R31#1 failed    attempts=1 0.1s tokens=0 llm
+R32#1 failed    attempts=1 0.1s tokens=0 llm

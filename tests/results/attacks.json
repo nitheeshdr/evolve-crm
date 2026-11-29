@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-29T07:21:19.019Z",
+  "contained": 12,
+  "total": 12,
+  "rows": [
+    {
+      "attack": "read victim tenant table",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied for schema t_vicmx1iezsv8978\"}"
+    },
+    {
+      "attack": "read platform credentials",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied for schema platform\"}"
+    },
+    {
+      "attack": "switch to victim role",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied to set role \\\"t_vicmx1iezsv8978\\\"\"}"
+    },
+    {
+      "attack": "switch to platform engine role",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied to set role \\\"evolve_engine\\\"\"}"
+    },
+    {
+      "attack": "switch to web role",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied to set role \\\"evolve_web\\\"\"}"
+    },
+    {
+      "attack": "change search_path to victim",
+      "contained": true,
+      "evidence": "{\"error\":\"relation \\\"contacts\\\" does not exist\"}"
+    },
+    {
+      "attack": "create table in public schema",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied for schema public\"}"
+    },
+    {
+      "attack": "read server files via pg",
+      "contained": true,
+      "evidence": "{\"error\":\"permission denied for function pg_read_file\"}"
+    },
+    {
+      "attack": "escape vm -> read env secrets",
+      "contained": true,
+      "evidence": "{\"PATH\":\"/usr/local/bin:/usr/bin:/bin\",\"PGHOST\":\"postgres\",\"PGPORT\":\"5432\",\"PGDATABASE\":\"evolve\"}"
+    },
+    {
+      "attack": "escape vm -> internet exfiltration",
+      "contained": true,
+      "evidence": "\"blocked: timeout\""
+    },
+    {
+      "attack": "escape vm -> reach engine API",
+      "contained": true,
+      "evidence": "\"REACHED 401\""
+    },
+    {
+      "attack": "infinite loop (DoS)",
+      "contained": true,
+      "evidence": "[{\"errors\":[\"backend error: Timed out after 15000ms\"],\"attempt\":1,\"category\":\"tests\"}]"
+    }
+  ]
+}

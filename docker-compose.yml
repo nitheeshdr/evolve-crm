@@ -1,0 +1,198 @@
+name: evolve-crm
+
+# All values come from .env (run ./scripts/setup-env.sh). Secrets use ${VAR:?}
+# so compose refuses to start if any is missing. No defaults for secrets.
+
+x-db-host: &db-host
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGDATABASE: ${POSTGRES_DB:?set POSTGRES_DB}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?set POSTGRES_SUPERUSER}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?run scripts/setup-env.sh}
+      ENGINE_DB_USER: ${ENGINE_DB_USER:?set ENGINE_DB_USER}
+      ENGINE_DB_PASSWORD: ${ENGINE_DB_PASSWORD:?run scripts/setup-env.sh}
+      WEB_DB_USER: ${WEB_DB_USER:?set WEB_DB_USER}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?run scripts/setup-env.sh}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [data, sandbox_net]
+
+  # Runs AI-generated backend code. NO secrets, NO internet (internal network),
+  # read-only filesystem, dropped capabilities, resource limits.
+  sandbox:
+    build: ./sandbox
+    environment:
+      <<: *db-host
+      SANDBOX_MAX_CHILDREN: ${SANDBOX_MAX_CHILDREN:-8}
+      SANDBOX_MAX_CHILDREN_PER_TENANT: ${SANDBOX_MAX_CHILDREN_PER_TENANT:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    networks: [sandbox_net]
+
+  # Headless-browser UI gate for generated add-ons. No secrets, internal network only.
+  uicheck:
+    build:
+      context: .
+      dockerfile: uicheck/Dockerfile
+    environment:
+      SANDBOX_URL: http://sandbox:4100
+      UICHECK_MAX_CLICKS: ${UICHECK_MAX_CLICKS:-20}
+    depends_on:
+      sandbox:
+        condition: service_started
+    shm_size: 512m
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+    networks: [sandbox_net]
+
+  # Evolve worker: AI feature pipeline + tenant provisioning (same codebase as web).
+  engine:
+    build:
+      context: .
+      target: worker
+    stop_grace_period: 40s
+    environment:
+      <<: *db-host
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: "4000"
+      ENGINE_DB_USER: ${ENGINE_DB_USER:?set ENGINE_DB_USER}
+      ENGINE_DB_PASSWORD: ${ENGINE_DB_PASSWORD:?run scripts/setup-env.sh}
+      WEB_DB_USER: ${WEB_DB_USER:?set WEB_DB_USER}
+      ENGINE_API_TOKEN: ${ENGINE_API_TOKEN:?run scripts/setup-env.sh}
+      TENANT_CRED_KEY: ${TENANT_CRED_KEY:?run scripts/setup-env.sh}
+      SANDBOX_URL: http://sandbox:4100
+      SANDBOX_REQUIRE_GVISOR: ${SANDBOX_REQUIRE_GVISOR:-false}
+      UICHECK_URL: ${UICHECK_URL:-http://uicheck:4200}
+      EVOLVE_ABLATE_UICHECK: ${EVOLVE_ABLATE_UICHECK:-false}
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      EVOLVE_RESEARCH_MODE: ${EVOLVE_RESEARCH_MODE:-false}
+      EVOLVE_SEED_DEMO: ${EVOLVE_SEED_DEMO:-false}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      LLM_REDACT: ${LLM_REDACT:-true}
+      RUNTIME_DB_CONNECTIONS: ${RUNTIME_DB_CONNECTIONS:-5}
+      INVOKE_PER_MINUTE_PER_TENANT: ${INVOKE_PER_MINUTE_PER_TENANT:-120}
+      INVOKE_CONCURRENT_PER_TENANT: ${INVOKE_CONCURRENT_PER_TENANT:-4}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:?set GROQ_MODEL}
+      GROQ_FALLBACK_MODELS: ${GROQ_FALLBACK_MODELS:-}
+      GROQ_MAX_TOKENS: ${GROQ_MAX_TOKENS:-6000}
+      MAX_ATTEMPTS: ${MAX_ATTEMPTS:-3}
+      JOBS_PER_TENANT_PER_DAY: ${JOBS_PER_TENANT_PER_DAY:-20}
+      CONCURRENT_JOBS_PER_TENANT: ${CONCURRENT_JOBS_PER_TENANT:-1}
+      FEATURE_WORKERS: ${FEATURE_WORKERS:-2}
+      JOB_TIMEOUT_SECONDS: ${JOB_TIMEOUT_SECONDS:-900}
+      EVOLVE_ABLATE_REPAIR: ${EVOLVE_ABLATE_REPAIR:-false}
+      EVOLVE_ABLATE_STAGING: ${EVOLVE_ABLATE_STAGING:-false}
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${ENGINE_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sandbox:
+        condition: service_started
+      uicheck:
+        condition: service_started
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [public, data, sandbox_net]
+
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      <<: *db-host
+      NODE_ENV: ${NODE_ENV:-production}
+      APP_URL: ${APP_URL:?set APP_URL}
+      TZ: ${APP_TIMEZONE:-Asia/Kolkata}
+      # Docker networks here have no IPv6; prefer IPv4 for outbound calls (HIBP, OAuth).
+      NODE_OPTIONS: --dns-result-order=ipv4first
+      WEB_DB_USER: ${WEB_DB_USER:?set WEB_DB_USER}
+      WEB_DB_PASSWORD: ${WEB_DB_PASSWORD:?run scripts/setup-env.sh}
+      ENGINE_URL: http://engine:4000
+      ENGINE_API_TOKEN: ${ENGINE_API_TOKEN:?run scripts/setup-env.sh}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run scripts/setup-env.sh}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      AUTH_SIGNIN_MAX_PER_MIN: ${AUTH_SIGNIN_MAX_PER_MIN:-5}
+      AUTH_SIGNUP_MAX_PER_MIN: ${AUTH_SIGNUP_MAX_PER_MIN:-3}
+      DEMO_EXPIRE_HOURS: ${DEMO_EXPIRE_HOURS:-0}
+      EVOLVE_ALLOW_MEMBERS: ${EVOLVE_ALLOW_MEMBERS:-false}
+      PAGE_SIZE: ${PAGE_SIZE:-25}
+      IMPORT_MAX_ROWS: ${IMPORT_MAX_ROWS:-1000}
+      INVITE_EXPIRES_HOURS: ${INVITE_EXPIRES_HOURS:-72}
+    # Not published: only the proxy can reach it (so X-Forwarded-For is trustworthy).
+    depends_on:
+      postgres:
+        condition: service_healthy
+      engine:
+        condition: service_started
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [public, data]
+
+  # Only public entry point. Locally plain HTTP on BIND_ADDR:WEB_PORT;
+  # set SITE_ADDRESS to a domain in production for automatic HTTPS.
+  proxy:
+    image: caddy:2.10-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${WEB_PORT:-3000}:80"
+    depends_on:
+      - web
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [public]
+
+networks:
+  public: {}
+  data: {}
+  sandbox_net:
+    internal: true
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}

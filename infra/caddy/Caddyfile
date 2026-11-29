@@ -1,0 +1,27 @@
+# Single entry point. Caddy discards client-supplied forwarding headers (no
+# trusted_proxies configured) and sets X-Forwarded-For to the real peer IP, so
+# the app's rate limiting cannot be bypassed by spoofing headers.
+# SITE_ADDRESS=":80" locally; a domain (e.g. crm.example.com) in production
+# makes Caddy obtain and renew TLS certificates automatically.
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	request_body {
+		max_size 2MB
+	}
+
+	reverse_proxy web:3000 {
+		header_up -X-Real-IP
+		header_up -X-Forwarded-Host
+	}
+
+	header -Server
+	# Browsers ignore HSTS on plain-HTTP responses, so this is safe locally and
+	# enforces HTTPS once SITE_ADDRESS is a real domain.
+	header Strict-Transport-Security "max-age=63072000; includeSubDomains"
+	log
+}

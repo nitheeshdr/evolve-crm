@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-29T09:06:17.263Z",
+  "label": "limits-off",
+  "load": 12,
+  "probes": 20,
+  "quietBaseline": {
+    "n": 20,
+    "ok": 20,
+    "medianMs": 78,
+    "p95Ms": 91
+  },
+  "quietUnderLoad": {
+    "n": 20,
+    "ok": 20,
+    "medianMs": 1104,
+    "p95Ms": 2495
+  },
+  "noisyStatuses": {
+    "200": 40,
+    "500": 20
+  },
+  "pass": true
+}

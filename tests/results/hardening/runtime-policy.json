@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-29T09:02:06.312Z",
+  "passed": 11,
+  "total": 11,
+  "rows": [
+    {
+      "case": "fields add-on writes its own column on a core table",
+      "expect": "deploy",
+      "ok": true,
+      "evidence": "{\"status\":200,\"body\":{\"gst_no\":\"29ABCDE1234F1Z5\"}}"
+    },
+    {
+      "case": "page add-on creates core records (activity) and uses its own table",
+      "expect": "deploy",
+      "ok": true,
+      "evidence": "{\"status\":200,\"body\":{\"id\":\"4\"}}"
+    },
+    {
+      "case": "replace:contacts add-on edits and deletes contacts",
+      "expect": "deploy",
+      "ok": true,
+      "evidence": "{\"status\":200,\"body\":\"ok\"}"
+    },
+    {
+      "case": "migration adds NOT NULL column with DEFAULT and a plain index on a core table",
+      "expect": "deploy",
+      "ok": true,
+      "evidence": "{\"status\":200,\"body\":[{\"id\":\"1\",\"tier\":1}]}"
+    },
+    {
+      "case": "page add-on updates a core column",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "tests: test \"probe\" failed: expected status 200, got 500. Response: status=500 body={\"error\":\"permission denied for table contacts\"}"
+    },
+    {
+      "case": "page add-on deletes core rows",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "tests: test \"probe\" failed: expected status 200, got 500. Response: status=500 body={\"error\":\"permission denied for table tickets\"}"
+    },
+    {
+      "case": "replace:contacts add-on deletes deals (not its module)",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "tests: test \"probe\" failed: expected status 200, got 500. Response: status=500 body={\"error\":\"permission denied for table deals\"}"
+    },
+    {
+      "case": "add-on runs DDL at runtime",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "tests: test \"probe\" failed: expected status 200, got 500. Response: status=500 body={\"error\":\"permission denied for schema stg_polmx1m1fjd6969_fa738e\"}"
+    },
+    {
+      "case": "migration adds UNIQUE index over a core column (passes static checks)",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "core_regression: core contract: new UNIQUE index contacts.contacts_email_uq covers core columns and could reject core writes"
+    },
+    {
+      "case": "migration adds CHECK on a core column (passes static checks)",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "core_regression: core contract: new constraint contacts.contacts_phone_req (CHECK ((phone IS NOT NULL)) NOT VALID) restricts core columns | core probe \"contacts\" failed: new row for relation \"contacts\" violates check "
+    },
+    {
+      "case": "engine role cannot read tenant tables without SET ROLE",
+      "expect": "reject",
+      "ok": true,
+      "evidence": "permission denied"
+    }
+  ]
+}

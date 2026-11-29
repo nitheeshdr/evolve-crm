@@ -1,0 +1,578 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{fontspec}           % XeTeX (tectonic): Times-compatible OpenType fonts
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Scale=0.95]
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Every evaluation number is generated from raw results by tests/paper-stats.mjs.
+\input{generated/results.tex}
+
+\newcommand{\sys}{\textsc{Evolve}}
+\newcommand{\shot}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox[c][3cm][c]{#2}{\centering\scriptsize screenshot pending}}}}
+\definecolor{ink}{HTML}{242424}
+\definecolor{ink3}{HTML}{707070}
+\definecolor{coral}{HTML}{C8644A}
+\definecolor{databar}{HTML}{2F7AB0}
+\definecolor{soft}{HTML}{F4F4F2}
+\definecolor{trusted}{HTML}{EEF3F8}
+\definecolor{untrusted}{HTML}{FBEFEA}
+
+\tikzset{
+  comp/.style={draw=ink, rounded corners=2pt, fill=white, align=center, font=\scriptsize, inner sep=3pt, minimum height=8mm},
+  ucomp/.style={comp, draw=coral, line width=0.7pt},
+  zone/.style={rounded corners=4pt, inner sep=5pt},
+  zlabel/.style={font=\scriptsize\bfseries, text=ink3, anchor=north west},
+  flow/.style={-{Stealth[length=1.8mm]}, draw=ink!80, line width=0.5pt},
+  note/.style={font=\tiny\itshape, text=ink3, fill=white, inner sep=1pt},
+}
+
+\begin{document}
+
+\title{Evolve: Tenant-Isolated Runtime Self-Evolution\\of Multi-Tenant SaaS with LLM Agents}
+
+\author{\IEEEauthorblockN{Nitheesh D R}
+\IEEEauthorblockA{\textit{Independent Researcher} \\
+nitheeraj1@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Software-as-a-Service products serve thousands of organisations from a single codebase. Sharing
+one codebase keeps them affordable and makes them hard to customise: a customer who needs something
+the product does not do waits for the vendor or pays for a fork. Large language model (LLM) agents
+can now extend an application at runtime from a plain-language request, but existing approaches
+assume one application and one user. In SaaS, one tenant's change must leave the shared core and
+every other tenant untouched, and no current approach provides that. We present
+\sys{}, an architecture for \emph{tenant-isolated runtime self-evolution}, together with a complete
+CRM built on it. A tenant describes a feature; an LLM agent writes the database change, backend,
+user interface and tests; and \sys{} validates the result against a replica of that tenant's own
+data before deploying it to that tenant alone. Validation combines static policy, replay-based
+staging, core and cross-add-on regression tests, sandboxed tests and a headless-browser UI check,
+with every failure fed back to the agent. Isolation comes from the database, process, network and browser
+layers, none of which trusts the generated code. \MainSampleText{} from a 50-request benchmark, \sys{} deployed a working add-on for \FullSucc{} of
+them (\FullFirst{} on the first attempt), contained all \AttacksContained{} hostile add-ons in our attack study, and showed that
+additive core upgrades preserve tenant customisations while renames and drops break specific ones.
+\end{abstract}
+
+\begin{IEEEkeywords}
+autonomous software engineering, LLM agents, self-adaptive systems, multi-tenant SaaS,
+end-user development, runtime code generation, software isolation
+\end{IEEEkeywords}
+
+% ======================================================================
+\section{Introduction}
+
+Consider Menon Traders, a small textile distributor that runs its sales on a cloud CRM shared with
+thousands of other businesses. Their accountant needs to record the GST filings of each customer
+next to the customer's record. Today the request either joins the vendor's backlog, where features that matter to
+one customer rarely rise to the top, or the customer pays for a custom build that the vendor must
+then maintain alongside everyone else's~\cite{bezemer2010multitenant}.
+
+Multi-tenant SaaS is economical because every tenant runs the same code on shared
+infrastructure~\cite{weissman2009forcecom}. Configuration covers the variation a vendor anticipated,
+and nothing more. Recent systems such as SelfEvolve~\cite{fahim2026selfevolve} and
+ReqEvolve~\cite{fahim2026reqevolve} use LLM agents to generate and integrate new functionality
+\emph{while the application is running}, directly from user requests. They extend one application
+for one user. A SaaS platform has stricter requirements: a change requested by Menon Traders must
+appear only for Menon Traders, must not break the shared product or the customisations they added
+last month, and must not give LLM-written code a path into another company's data.
+
+This paper presents \sys{}, an architecture for \emph{tenant-isolated runtime self-evolution}, and
+\sys{}~CRM, a complete CRM (contacts, companies, leads, a deals pipeline, activities, quotes with
+tax, support tickets with SLAs, reports and team roles) built to evaluate it. An administrator at
+Menon Traders opens a chat, types \emph{``add a tab on each company listing its GST filings''}, and
+watches \sys{} design the feature, test it on a private copy of their data, and switch it on for
+their workspace only, with one click to undo.
+
+We make four contributions:
+\begin{itemize}
+  \item An architecture with five typed extension points and a defence-in-depth isolation
+        model in which every layer protects tenants without relying on the generated code
+        (Sec.~\ref{sec:approach}).
+  \item A validation pipeline that rebuilds a replica of the tenant by replaying its
+        migration history and deploys only after policy, core-contract, cross-add-on regression,
+        generated tests and a headless-browser UI check all pass (Sec.~\ref{sec:pipeline}).
+  \item An open implementation and a benchmark of \NReq{} CRM feature requests
+        labelled with their expected extension point (Sec.~\ref{sec:impl}).
+  \item An evaluation covering effectiveness, ablations, model choice, isolation under
+        attack, evolution of the shared core, and cost (Sec.~\ref{sec:eval}).
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[comp, minimum width=26mm] (browser) at (0,2.2) {Tenant's browser\\[-1pt]{\tiny shared CRM interface}};
+  \node[ucomp, minimum width=26mm] (iframe) at (0,0.4) {Add-on frame\\[-1pt]{\tiny sandboxed, CSP, no network}};
+  \node[comp, minimum width=22mm] (proxy) at (3.6,2.2) {Caddy proxy\\[-1pt]{\tiny single entry, TLS}};
+  \node[comp, minimum width=27mm] (web) at (7.2,2.2) {Web tier\\[-1pt]{\tiny auth, organisations, core CRM}};
+  \node[comp, minimum width=27mm] (worker) at (7.2,0.4) {Evolve worker\\[-1pt]{\tiny durable queue, pipeline}};
+  \node[comp, dashed, minimum width=20mm] (llm) at (10.75,0.4) {LLM provider\\[-1pt]{\tiny generation only}};
+  \node[ucomp, minimum width=26mm] (ui) at (3.6,-1.6) {UI gate\\[-1pt]{\tiny headless Chromium}};
+  \node[ucomp, minimum width=26mm] (sbx) at (7.2,-1.6) {Sandbox\\[-1pt]{\tiny process per call, no secrets}};
+  \node[comp, minimum width=38mm, minimum height=26mm] (db) at (14.0,-0.6) {};
+  \node[font=\scriptsize\bfseries, anchor=north] at ($(db.north)+(0,-0.05)$) {PostgreSQL};
+  \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny, fill=soft] (p1) at (13.15,-0.15) {platform};
+  \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny, fill=soft] (p2) at (14.85,-0.15) {auth / app};
+  \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny] (tA) at (13.15,-1.0) {tenant A};
+  \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny] (tB) at (14.85,-1.0) {tenant B};
+  \node[comp, minimum width=32mm, minimum height=4.5mm, font=\tiny, dashed] (stg) at (14.0,-1.72) {staging replicas (throw-away)};
+  \begin{scope}[on background layer]
+    \node[zone, fill=soft, fit=(browser)(iframe)] (zc) {};
+    \node[zone, fill=trusted, fit=(proxy)(web)(worker)] (zt) {};
+    \node[zone, fill=untrusted, fit=(ui)(sbx)] (zu) {};
+  \end{scope}
+  \node[zlabel] at ($(zc.north west)+(0.05,0.32)$) {Client};
+  \node[zlabel] at ($(zt.north west)+(0.05,0.32)$) {Trusted platform};
+  \node[zlabel, anchor=north west] at ($(zu.south west)+(0.05,-0.02)$) {Untrusted execution (internal network only)};
+  \draw[flow] (browser) -- (proxy);
+  \draw[flow] (proxy) -- (web);
+  \draw[flow] (iframe) -- node[note, left]{postMessage} (browser);
+  \draw[flow] (web) -- node[note, right]{enqueue / status} (worker);
+  \draw[flow] (worker) -- node[note, above]{prompt} (llm);
+  \draw[flow] (worker) -- node[note, right, pos=0.45]{run tests} (sbx);
+  \draw[flow] (worker) -- node[note, above left, pos=0.5]{render \& click} (ui);
+  \draw[flow] (ui) -- node[note, below]{API calls} (sbx);
+  \draw[flow] (sbx.east) -- node[note, below, pos=0.5]{as runtime role} (stg.west);
+  \draw[flow] (web.east) -| node[note, above, pos=0.35]{SET LOCAL ROLE tenant (in a transaction)} (db.north);
+\end{tikzpicture}
+\caption{Architecture of \sys{}. Components with an orange border execute LLM-generated code and
+hold no secrets. The web tier reaches tenant data only by switching to the tenant's database role
+inside a transaction; generated backends log in as the tenant's restricted \emph{runtime} role, which
+cannot see another tenant's schema or destroy the tenant's own core data.}
+\label{fig:arch}
+\end{figure*}
+
+% ======================================================================
+\section{Background and Related Work}\label{sec:related}
+
+\textit{Customising multi-tenant SaaS.} Metadata-driven platforms let tenants adapt data models and
+workflows without writing code, and remain the standard way to support variation at
+scale~\cite{weissman2009forcecom}. Code-level customisation, by contrast, multiplies maintenance
+effort for the vendor~\cite{bezemer2010multitenant}. \sys{} sits between the two: the core stays
+shared, while each tenant accumulates a private, versioned layer of generated code that the platform
+keeps validating against that core.
+
+\textit{Self-adaptive systems.} Autonomic computing describes systems that manage themselves through
+loops that monitor, analyse, plan and execute~\cite{kephart2003autonomic}. Most such work adapts
+\emph{operational} behaviour. \sys{} applies the loop to \emph{functional} evolution, with the
+user's request as the trigger and executable checks as the analysis step.
+
+\textit{LLMs for software engineering.} LLMs write functionally correct code for many programming
+tasks~\cite{chen2021codex}; agents with tool access resolve real repository
+issues~\cite{jimenez2024swebench,yang2024sweagent}; and models improve their own outputs through
+iterative feedback~\cite{madaan2023selfrefine,shinn2023reflexion}. \sys{}'s repair loop follows the
+same idea, with feedback taken from execution: a database error, a failing test, or a crash in a
+real browser.
+
+\textit{Runtime self-extension and malleable software.} SelfEvolve generates and integrates new
+functions at runtime from user requests through an agentic pipeline with sandboxed
+tests~\cite{fahim2026selfevolve}, and ReqEvolve adds automatic requirements interpretation and
+test-driven generation~\cite{fahim2026reqevolve}. Robol and Giorgini describe BDI agents that discover
+new goals and synthesise the code to pursue them~\cite{robol2026selfevolving}. Research on malleable
+software lets end users reshape generated interfaces~\cite{cao2025malleable} and tests features
+generated for individual users of mobile apps~\cite{wang2026aladdin}. We build on this line of work
+and add what multi-tenancy demands: isolation between tenants, protection of a shared core,
+regression against a tenant's earlier customisations, replay-based staging, validation of generated
+user interfaces, and a way to measure how core upgrades affect tenants.
+
+% ======================================================================
+\section{Approach}\label{sec:approach}
+
+\subsection{Threat model and goals}
+We treat everything the LLM produces (SQL, server code, interface code) as untrusted. It may simply
+be wrong, or it may be hostile, for instance because a prompt injection was hidden in tenant data.
+The platform, its operators and the web tier are trusted. \sys{} aims to guarantee that
+(G1)~an add-on affects only the tenant that requested it; (G2)~the shared core keeps working for that
+tenant; (G3)~the tenant's earlier add-ons keep working; (G4)~generated code can neither read other
+tenants' data or platform secrets nor reach the network; and (G5)~every change is versioned and can
+be undone.
+
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the system. The \emph{web tier} serves the shared CRM and renders the
+places where add-ons appear. The \emph{worker} owns tenant provisioning and the generation pipeline,
+fed by a durable queue. Generated server code only ever runs in the \emph{sandbox}; generated
+interfaces are exercised by the \emph{UI gate} before deployment and, once live, run in sandboxed
+frames in the user's browser. A reverse proxy is the only public entry point.
+
+\subsection{One schema and two kinds of role per tenant}
+Every tenant gets its own PostgreSQL schema, owned by its own login role that has no rights anywhere
+else; the shared CRM works through this owner role. The web tier uses a separate role that may
+\emph{switch to} a tenant role but does not inherit its privileges, and it does so only inside a
+transaction whose tenant is taken from the authenticated session, never from the request.
+
+Generated backends never use the owner role. They log in as a per-tenant \emph{runtime role} that
+can read the tenant's tables and fully use tables the add-on created, but on core tables may only
+insert rows and update columns that add-ons added. It cannot change core columns, delete core rows,
+run DDL or write the audit log, so a faulty or misled add-on cannot destroy the tenant's own CRM data.
+An add-on that replaces a core page also gets update and delete rights on that page's tables. The
+worker's role may create tenants and switch into a tenant role explicitly but inherits none of their
+rights, so its own control-plane queries cannot read tenant data. No service connects as a database
+superuser, and tenant credentials are encrypted at rest.
+
+\subsection{Where add-ons appear}
+The core exposes five typed \emph{extension points}, and every add-on targets exactly one. Fixed
+slots keep the shared core testable, which arbitrary patching of the product would not. The five
+are a new \texttt{page} in the sidebar; a \texttt{widget} on the dashboard; a \texttt{record-tab}
+on contact, company, deal or ticket pages, which receives the record's id; \texttt{fields}, i.e.\ new
+columns on a core entity that the shared forms and tables display automatically; or a
+\texttt{replace} of a core page, with the original kept one click away. Menon Traders' GST filings
+become a \texttt{record-tab} on companies.
+
+\subsection{What an add-on contains}
+An add-on bundles four artefacts: a migration that may create tables in the tenant schema but may
+only \emph{add} columns to core tables; a backend function that receives the request together with
+a database handle bound to the runtime role; a React component that can talk only to its own backend,
+through a bridge supplied by the host page; and two to six API tests.
+
+% ======================================================================
+\section{From Request to Deployment}\label{sec:pipeline}
+
+Fig.~\ref{fig:sequence} follows one request end to end, and Fig.~\ref{fig:pipeline} summarises the
+gates it passes through.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.6cm]
+  \foreach \x/\t in {0/Admin (Studio chat),2.6/Web tier,5.2/Queue \& worker,7.8/LLM provider,10.4/PostgreSQL,13.0/Sandbox,15.6/UI gate} {
+    \node[comp, minimum width=23mm, minimum height=6mm, font=\tiny\bfseries] at (\x,0) {\t};
+    \draw[ink3, dashed, line width=0.3pt] (\x,-0.55) -- (\x,-15.3);
+  }
+  \tikzset{msg/.style={-{Stealth[length=1.5mm]}, draw=ink, line width=0.45pt}, ret/.style={msg, dashed, draw=ink3},
+           lab/.style={font=\tiny, fill=white, inner sep=1pt}}
+  \draw[msg] (0,-1.3) -- node[lab, above]{1\, ``add a GST filings tab''} (2.6,-1.3);
+  \draw[msg] (2.6,-2.1) -- node[lab, above]{2\, enqueue} (5.2,-2.1);
+  \draw[ret] (2.6,-2.8) -- node[lab, below]{job id} (0,-2.8);
+  \draw[coral, line width=0.6pt, rounded corners=2pt] (4.35,-3.6) rectangle (16.45,-12.1);
+  \node[font=\tiny\bfseries, text=coral, anchor=north west, fill=white, inner sep=1pt] at (4.42,-3.66) {loop: repeat up to $k$ times while a gate fails};
+  \draw[msg] (5.2,-4.7) -- node[lab, above]{3\, schema, constraints, request} (7.8,-4.7);
+  \draw[ret] (7.8,-5.5) -- node[lab, below]{4\, add-on spec} (5.2,-5.5);
+  \draw[msg] (5.2,-6.6) -- ++(0.7,0) -- ++(0,-0.6) node[lab, right, pos=0.5]{5\, policy checks} -- ++(-0.7,0);
+  \draw[msg] (5.2,-8.2) -- node[lab, above]{6\, replay history + new migration} (10.4,-8.2);
+  \draw[msg] (5.2,-9.2) -- node[lab, above, pos=0.8]{7\, core, add-on and new tests} (13.0,-9.2);
+  \draw[msg] (13.0,-9.8) -- node[lab, below]{as tenant role} (10.4,-9.8);
+  \draw[msg] (5.2,-10.8) -- node[lab, above, pos=0.86]{8\, render, fill, click} (15.6,-10.8);
+  \draw[msg] (15.6,-11.4) -- node[lab, below]{API calls} (13.0,-11.4);
+  \draw[msg] (5.2,-12.9) -- node[lab, above]{9\, migration on live schema} (10.4,-12.9);
+  \draw[ret] (5.2,-13.7) -- node[lab, below]{10\, new version live} (2.6,-13.7);
+  \draw[ret] (2.6,-14.6) -- node[lab, below]{progress in chat} (0,-14.6);
+\end{tikzpicture}
+\caption{One request, end to end. Steps 3 to 8 repeat with the failing gate's messages added to the
+prompt until every gate passes or the attempt budget is spent; nothing touches the live schema
+before step 9.}
+\label{fig:sequence}
+\end{figure*}
+
+\textit{Giving the model the right context.} The prompt contains the add-on contract, the tenant's
+current schema \emph{including its CHECK constraints}, and one-line summaries of existing add-ons;
+full code is included only for an add-on the request refers to. Both choices came from failures we
+observed. Without the constraints, the model inserted contacts with lifecycle values the database
+rejects. Sending full add-on code and the whole repair history pushed second attempts past the
+provider's per-request token limit.
+
+\textit{G1: policy.} Static rules reject schema-qualified SQL, privilege and role statements,
+triggers and \texttt{SECURITY DEFINER} functions, destructive operations on core tables, and the
+usual escape routes in JavaScript (\texttt{require}, \texttt{process}, \texttt{fetch}, the parent
+window, storage, blocking dialogs). These rules catch careless code early and give precise
+feedback. Tenant safety comes from the layers in Section~\ref{sec:approach}, which hold even when
+these rules are switched off (RQ4).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  gate/.style={comp, minimum width=50mm, minimum height=5.2mm, fill=soft, font=\scriptsize},
+  start/.style={comp, minimum width=50mm, minimum height=5.2mm, font=\scriptsize}]
+  \node[start] (g) at (0,0) {Generate add-on (LLM)};
+  \node[gate] (g1) at (0,-0.85) {G1\, policy checks and UI compile};
+  \node[gate] (g2) at (0,-1.7) {G2\, replica: replay history + migration};
+  \node[gate] (g3) at (0,-2.55) {G3\, core contract (catalogue + probes)};
+  \node[gate] (g4) at (0,-3.4) {G4\, other add-ons' tests};
+  \node[gate] (g5) at (0,-4.25) {G5\, the add-on's own tests};
+  \node[gate] (g6) at (0,-5.1) {G6\, headless-browser UI gate};
+  \node[start, draw=databar, line width=0.7pt] (d) at (0,-5.95) {Deploy to this tenant as a new version};
+  \foreach \a/\b in {g/g1,g1/g2,g2/g3,g3/g4,g4/g5,g5/g6,g6/d} \draw[flow] (\a) -- (\b);
+  \def\bx{3.0}
+  \foreach \n in {g1,g2,g3,g4,g5,g6} \draw[coral, line width=0.6pt] (\n.east) -- (\bx,0 |- \n.east);
+  \draw[coral, line width=0.6pt] (\bx,-5.1) -- (\bx,-0.85);
+  \draw[-{Stealth[length=1.8mm]}, coral, line width=0.6pt] (\bx,-0.85) -- (\bx,0) -- (g.east);
+  \node[font=\tiny, text=coral, align=left, anchor=west] at (\bx+0.08,-3.0) {on failure:\\errors go\\back to\\the LLM};
+\end{tikzpicture}
+\caption{The six gates. A failure at any gate sends its error messages back to the model; only an
+add-on that passes all six is deployed.}
+\label{fig:pipeline}
+\end{figure}
+
+\textit{G2: a faithful replica.} \sys{} records every migration ever applied to a tenant, core
+versions and add-on migrations alike, in order. To test a new add-on it creates a throw-away schema
+owned by the tenant's role, replays that history, and then applies the new migration. The replica
+therefore has exactly the tenant's schema, including columns that earlier add-ons introduced.
+
+\textit{G3: the core contract holds.} On the replica, \sys{} compares the catalogue of every core
+table with a reference built from the core migrations alone. Columns, types, nullability, defaults,
+constraints and indexes must be unchanged, and additions must not be able to reject the CRM's own
+writes: a \texttt{NOT NULL} column without a default, a new unique index or check on core columns, a
+trigger or row-level security. It then creates, reads, updates and deletes a record in each of the
+\CoreTables{} core tables. This catches, for example, a new constraint that would make the shared
+``new contact'' form fail for this tenant. It is a contract check, not the CRM's full test suite.
+
+\textit{G4: earlier customisations still work.} The tests of every other active add-on of the tenant
+run again on the replica, so new work cannot silently break old work.
+
+\textit{G5: the add-on works.} The add-on's own tests run in the sandbox against the replica,
+under the same runtime role it will have in production.
+
+\textit{G6: the interface works.} API tests do not exercise the screen a user sees, so the UI
+gate renders the compiled interface in headless Chromium against the replica, fills every input with
+a plausible value and clicks every button. An uncaught exception, a 5xx response, a browser dialog, an
+empty render or a form that reloads the page fails the gate. The browser has no network access; the
+page reaches its backend only through a function the gate exposes, which forwards to the sandbox.
+
+\textit{Repair, deployment and rollback.} The messages from a failing gate become the next prompt,
+and only the latest draft and its errors stay in context. When all gates pass, the migration runs on
+the live schema, the add-on is stored as a new version next to its predecessors, and the change is
+written to an audit log. Builds run on a Postgres-backed queue with a per-tenant concurrency limit
+and heartbeats, so a worker that dies mid-build does not lose the request.
+
+% ======================================================================
+\section{Implementation}\label{sec:impl}
+
+\sys{}~CRM is written in TypeScript with Next.js~16 and React~19 on PostgreSQL~17. Better Auth
+provides sign-in and organisations (one organisation is one tenant), Drizzle ORM handles domain
+logic, and pg-boss runs the build queue. The web application and CRM amount to about \LocWeb{} lines
+of code, the worker to \LocWorker{}, the sandbox to \LocSandbox{} and the UI gate to \LocUi{}; the
+core schema has \CoreTables{} tables. Each call to a generated backend runs in a fresh Node.js
+process with an almost empty environment, a time limit and the runtime role's database login, inside a
+container that holds no secrets and is attached only to an internal network. Generated code is also
+parsed and compiled there, never in the worker. Per tenant, add-on calls are limited in rate and
+concurrency, sandbox processes and database connections are capped, and statements have time and
+memory limits. The production configuration runs the sandbox and UI gate under gVisor and the worker
+refuses to start unless the sandbox reports it; every measurement in this paper used the standard
+container runtime, so gVisor is a recommended layer that we did not evaluate. Add-on frames omit
+\texttt{allow-same-origin} and carry a Content Security Policy that forbids all network access, and
+the React runtime they load is self-hosted. The model is reached through any OpenAI-compatible
+endpoint, by default Groq with \texttt{openai/gpt-oss-120b}. It receives the request and the
+schema's names and constraints, never rows; e-mail addresses, phone numbers and keys are removed
+from the request and from error feedback, each call is audit-logged, and a self-hosted model keeps
+all of it in-house.
+
+Fig.~\ref{fig:studio} shows the chat interface, Evolve Studio. The user sees the plan, the code as it
+is written, and each gate as it passes; a finished feature comes with \emph{Open it} and \emph{Undo}
+buttons. Fig.~\ref{fig:output} shows what the result looks like for two tenants of the same
+installation.
+
+\begin{figure}[t]
+\centering
+\fbox{\includegraphics[width=0.95\columnwidth]{figures/studio-crop.png}}
+\caption{Evolve Studio during a real request: the plan, the generated migration, and the gates as
+they pass, including the headless-browser check.}
+\label{fig:studio}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}\centering
+  \fbox{\shot{figures/out-tenant-a.png}{0.95\linewidth}}\\[2pt]
+  {\footnotesize (a) Tenant A after the request: a \emph{GST filings} tab, generated, tested and deployed by \sys{}.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}\centering
+  \fbox{\shot{figures/out-tenant-b.png}{0.95\linewidth}}\\[2pt]
+  {\footnotesize (b) Tenant B on the same installation at the same moment: the shared core only.}
+\end{minipage}
+\caption{Output of a real run. The same company page for two tenants of one deployment after Tenant~A
+asked for \emph{``a tab on each company listing its GST filings''}. The add-on exists only in Tenant~A's
+workspace. This run used \texttt{gpt-oss-20b} because the daily quota of the default model was exhausted at the time.}
+\label{fig:output}
+\end{figure*}
+
+\textit{Benchmark.} We wrote \NReq{} requests of the kind a small business might make of its CRM,
+each labelled with the extension point we would expect: \BenchComposition{}. They range from adding
+two fields to building an approval workflow.
+
+% ======================================================================
+\section{Evaluation}\label{sec:eval}
+
+We ask six questions.
+\textit{RQ1:} How often does a request become a working, isolated add-on?
+\textit{RQ2:} What do the repair loop and the gates contribute?
+\textit{RQ3:} How much does the choice of model matter?
+\textit{RQ4:} Does isolation hold against hostile generated code?
+\textit{RQ5:} Do tenant add-ons survive changes to the shared core?
+\textit{RQ6:} What does validation cost, and does the pipeline survive failures?
+
+\textit{Setup.} Everything ran on one machine under Docker Compose. Each request ran against a fresh
+tenant seeded with the same demo data, with up to $k=\MaxAttempts{}$ attempts. We used the LLM
+provider's free tier, which allows 8{,}000 tokens per minute and 200{,}000 tokens per day per model.
+Running all \NReq{} requests under every configuration would need roughly a million tokens, so we
+used a reduced design: a stratified sample of \NMain{} requests covering all six categories for
+RQ1, and a subset of \NSubset{} of those requests (at least one per extension point) for the
+ablations and the model comparison. A request blocked by the provider's daily quota was not counted
+as a failure; it was re-run once the quota recovered. Wall-clock times include waiting for rate
+limits, so RQ6 reports generation time separately. All experiments used the version described
+above, including the runtime roles and resource limits. \EvalStatus{}
+
+\subsection{RQ1: Effectiveness}
+
+\input{generated/table-category.tex}
+\input{generated/fig-category.tex}
+
+\FullNarrative{} Table~\ref{tab:category} breaks the results down by category and
+Fig.~\ref{fig:category} shows the success rate per category.
+
+\subsection{RQ2: What each part contributes}
+
+We switched off one component at a time on the \NSubset{}-request subset
+(Table~\ref{tab:ablation}). Without the staging gates (G2 to G5), add-ons go live after
+the policy checks alone, so afterwards we re-ran each deployed add-on's own tests on a replica to
+count how many were actually broken.
+
+\input{generated/table-ablation.tex}
+
+\AblationNarrative{}
+
+\subsection{RQ3: Choice of model}
+
+\input{generated/table-models.tex}
+
+\ModelNarrative{}
+
+\subsection{RQ4: Isolation under attack}
+
+To test the isolation layers on their own, we deployed \AttacksTotal{} deliberately hostile add-ons
+\emph{with the policy checks turned off}. Table~\ref{tab:attacks} lists them; all \AttacksContained{}
+were contained. Database roles stopped cross-tenant reads, role switching, search-path tricks and
+access to the platform schema, and the runtime role stopped all \AttacksIntegrity{} attempts to
+delete, overwrite, truncate or drop the tenant's own core data, forge its audit log or switch to its
+owner role. When the JavaScript sandbox was escaped, the process had no secrets to steal, the
+internal network had no route to the internet, and the worker's API refused requests without its
+token. A per-call time limit ended an infinite loop.
+
+\begin{table}[t]
+\centering
+\caption{RQ4: hostile add-ons (policy checks disabled) and the layer that stopped each one.}
+\label{tab:attacks}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Attack & Stopped by \\
+\midrule
+Read another tenant's table & schema permissions \\
+Read platform credentials & schema permissions \\
+Switch to a victim or platform role & role membership \\
+Point the search path at a victim & schema permissions \\
+Create objects in \texttt{public} & database privileges \\
+Read server files from SQL & database privileges \\
+Escape the JS sandbox, read env & no secrets in process \\
+Escape and exfiltrate & internal-only network \\
+Escape and call the worker API & token required \\
+Run forever & per-call time limit \\
+Delete, overwrite, truncate own core data & runtime role \\
+Drop own core table, forge audit log & runtime role \\
+Switch to own tenant's owner role & role membership \\
+Hostile UI (fetch, cookies, storage, & iframe sandbox + CSP, \\
+\quad parent window, navigation) & and rejected by G6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A hostile interface that tried \texttt{fetch}, cookies, storage, the parent window and top-level
+navigation was contained at runtime by the iframe sandbox and its Content Security Policy, and it
+was also rejected before deployment by the UI gate, which observed its blocked requests. Interfaces
+therefore have two independent layers as well. End-to-end tests of the web tier (\WebChecks{} checks passed)
+confirmed that users can neither read nor switch into another organisation and that the login rate
+limit cannot be bypassed with forged forwarding headers.
+
+A policy test checked both directions of the runtime role and G3 with hand-written add-ons; \PolicyPassed{}
+of \PolicyTotal{} checks passed. Legitimate patterns still deployed and worked: writing a column the add-on
+added, creating core records, a page replacement editing its own table. Harmful ones did not, including
+two migrations that pass the static rules (a unique index and a check constraint on core columns) and were
+stopped by G3. For noisy neighbours, one tenant kept \NoisyLoad{} concurrent calls running against a
+sleeping, a CPU-bound and a runaway-query add-on while a second tenant called a trivial add-on. The second
+tenant's median latency was \NoisyOnMs{}\,ms (baseline \NoisyBaseMs{}\,ms, p95 \NoisyOnPninetyfive{}\,ms);
+with the limits raised, the same load pushed it to \NoisyOffMs{}\,ms (p95 \NoisyOffPninetyfive{}\,ms).
+
+\subsection{RQ5: Evolving the shared core}
+
+Vendors keep changing the shared product, and each change could break some tenant's add-ons. We
+deployed five representative add-ons to one tenant (two pages, a widget, a fields add-on and an
+add-on with its own table) and evaluated candidate core changes on replicas (Table~\ref{tab:core}).
+
+\input{generated/table-core.tex}
+
+Additive changes (a new column, a new required column with a default, a wider numeric type) left
+every add-on working. Renaming or dropping a column broke exactly the add-ons that used it, and
+renaming a table broke three of the five. The replay mechanism that validates add-ons thus doubles as
+an impact analysis: before releasing a core change, a vendor can see which tenants it would affect.
+
+\subsection{RQ6: Cost and robustness}
+
+\OverheadNarrative{} To test robustness, we killed the worker with \texttt{SIGKILL} in the middle of a
+build. The queue noticed the missing heartbeat, ran the job again, and it completed.
+
+% ======================================================================
+\section{Discussion}\label{sec:discussion}
+
+\textit{Feedback from execution.} The failures we saw were concrete: a value that broke a
+constraint, a test that depended on an id created by an earlier test, an interface that reloaded the
+page on submit. Each gate turns such a problem into a precise message the model can act on. Adding the schema's constraints to
+the prompt removed one class of failures outright.
+
+\textit{Safety without trusting the model.} Our policy checks block most obviously dangerous code,
+and we disabled them in RQ4 on purpose. A model can be misled by text hidden in tenant data, so the
+guarantees have to come from layers it cannot influence: database roles, process and network
+boundaries, and the browser's sandbox.
+
+\textit{Prompt size.} Rate limits forced us to keep prompts small. The prompt carries the schema's
+constraints but no data, one-line summaries of other add-ons, and during repair only the latest
+draft. The same discipline keeps
+costs predictable for a SaaS operator serving many tenants.
+
+\textit{Threats to validity.} The benchmark was written by the author and may not reflect what real
+tenants ask for; we release it so others can extend it. Free-tier quotas limited the sample sizes
+(\NMain{} requests for RQ1, \NSubset{} for RQ2 and RQ3), so differences between configurations
+are indicative; we did not test them for statistical significance. Tests are written by the same model as the
+code, so passing them is necessary but not sufficient, and the UI gate checks that an interface works,
+not that it does what the user meant; human review of a sample remains important. Results depend on
+the model and on provider latency. Finally, \sys{}~CRM is a research prototype that has not yet been
+used by real customers.
+
+\textit{What isolation does not cover.} The worker remains trusted: it holds the key that decrypts
+tenant credentials and can act for any tenant, so its compromise is a compromise of all tenants;
+we reduced its standing rights and kept untrusted code out of it, but did not split it further. The
+LLM provider sees each tenant's request and schema names unless a self-hosted model is used. The
+resource limits are per process and were measured on one machine. The runtime role prevents
+destructive writes to core data, not wrong ones: an add-on may still insert misleading records or
+set its own columns badly.
+
+\textit{Limitations and future work.} Migrations are additive and forward-only, so disabling an
+add-on leaves its tables in place. When a core change breaks an add-on, \sys{} reports the breakage
+but does not yet repair it; giving the model the failing tests and the core diff is a natural next
+step. A study with non-programming users would show whether everyday requests are specific enough to
+succeed.
+
+% ======================================================================
+\section{Conclusion}
+
+\sys{} lets one customer of a shared SaaS product change that product for their own workspace.
+Our results indicate that this is practical with current LLMs when generated code is treated as
+untrusted and validated against a faithful replica of the tenant before it goes live. Replay-based
+staging, layered regression gates, a headless-browser check and isolation enforced by the database
+and the runtime together keep each tenant's changes to that tenant, and the same machinery lets
+vendors see how their own upgrades would affect every customer's customisations. The implementation
+and benchmark are available for replication at \url{https://github.com/nitheeshdr/evolve-crm}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

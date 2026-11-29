@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Secret scan
+        run: ./scripts/check-secrets.sh
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Drizzle schema in sync with core migrations
+        run: npm run check:schema
+      - name: Build web + worker (no secrets available at build time)
+        run: npm run build && npm run build:worker
+      - name: Dependency audit (high and above)
+        run: npm audit --omit=dev --audit-level=high
+
+  integration:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Generate throwaway secrets
+        run: ./scripts/setup-env.sh --dev
+      - name: Start stack
+        run: docker compose up -d --build --wait
+      - name: Pipeline + isolation + web security suites
+        run: |
+          npm run test:smoke
+          npm run test:attacks
+          npm run test:web
+      - name: Browser end-to-end
+        run: |
+          npx playwright install --with-deps chromium
+          node tests/browser-e2e.mjs
+          node tests/browser-crm.mjs
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200

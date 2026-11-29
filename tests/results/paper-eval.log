@@ -1,0 +1,7 @@
+=== 2026-11-29 14:36:44 models-gpt-oss-20b
+[models-gpt-oss-20b] model=openai/gpt-oss-20b done=0/8
+R01 succeeded attempts=1 11.2s tokens=5367 
+R02 succeeded attempts=1 33.6s tokens=7937 
+R11 failed    attempts=3 222.8s tokens=6337 tests>llm>llm
+R12 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-20b; waiting 45 min
