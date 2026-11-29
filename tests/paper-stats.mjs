@@ -24,10 +24,14 @@ const evalScript = fs.readFileSync(path.join(root, 'tests', 'paper-eval.sh'), 'u
 const MAIN = new Set(/^MAIN="([^"]+)"/m.exec(evalScript)[1].split(','));
 const SUB = new Set(/^SUB="([^"]+)"/m.exec(evalScript)[1].split(','));
 const runsDir = path.join(resDir, 'runs');
-const loadRun = (label) => {
+const loadAll = (label) => {
   const f = path.join(runsDir, `${label}.json`);
   return fs.existsSync(f) ? Object.values(JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
 };
+// Requests stopped by a provider per-minute size cap are neither successes nor failures of the
+// model: excluded from every rate, and counted for the text.
+const loadRun = (label) => loadAll(label).filter((r) => r.status !== 'provider_limit');
+const providerLimited = (label) => loadAll(label).filter((r) => r.status === 'provider_limit' && SUB.has(r.id)).length;
 const mainRows = loadRun('main-gpt-oss-120b');
 const full = mainRows.filter((r) => MAIN.has(r.id));
 const rows = [full, ...['abl-norepair', 'abl-nouicheck', 'abl-nostaging', 'models-gpt-oss-20b', 'models-qwen3.8-27b'].map(loadRun)].flat();
@@ -196,6 +200,8 @@ const ms = models.map(([m, rs]) => [m, stats(rs)]).filter(([, st]) => st.n);
     parts.push(`Table~\\ref{tab:models} compares three models served by the same provider on the ${common.size} requests that all of them have completed so far: ${ms.map(([m, st]) => `\\texttt{${tex(m)}} deployed ${st.ok} of ${st.n}`).join(', ')}.`);
     const full8 = modelsAll.filter(([m]) => m !== 'gpt-oss-120b').map(([m, rs]) => [m, stats(rs)]);
     if (full8.length) parts.push(`On the full ${subset.size}-request subset, ${full8.map(([m, st]) => `\\texttt{${tex(m)}} deployed ${st.ok} of ${st.n}`).join(' and ')}.`);
+    const lim = [['gpt-oss-20b', providerLimited('models-gpt-oss-20b')], ['qwen3.8-27b', providerLimited('models-qwen3.8-27b')]].filter(([, n]) => n);
+    if (lim.length) parts.push(`${lim.map(([m, n]) => `For \\texttt{${tex(m)}}, ${n} request${n > 1 ? 's' : ''}`).join(' and ')} could not be completed because the provider's free tier caps that model's output per minute below what one add-on needs; we exclude ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} rather than count ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} as failures. These are likely the requests that need the longest outputs, so the comparison on the remaining requests may favour that model.`);
     parts.push('Every gate is independent of the model, so a weaker model shows up as more repair attempts and failed requests, while the same checks still decide what is deployed. With samples this small, the ordering of models is indicative only.');
   }
   def('ModelNarrative', parts.length ? parts.join(' ') : 'Results pending.');

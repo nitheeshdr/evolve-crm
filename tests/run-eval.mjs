@@ -31,6 +31,10 @@ const todo = requests.filter((r) => !store[r.id]);
 console.log(`[${label}] model=${status.model} done=${requests.length - todo.length}/${requests.length}`);
 
 const QUOTA = /daily quota|tokens per day|TPD|requests per day|RPD/i;
+// A per-minute size cap of the provider's tier that a single request cannot fit under (e.g. a
+// model limited to 1,000 output tokens per minute). Not a failure of the model or the system:
+// recorded as "provider_limit" and excluded from success rates (reported separately).
+const PROVIDER_LIMIT = /Request too large for model|output tokens per minute|\(OTPM\)/i;
 
 for (const r of todo) {
   const tenant = await freshTenant('ev');
@@ -46,7 +50,9 @@ for (const r of todo) {
   store[r.id] = {
     label, id: r.id, category: r.category, expected_target: r.expected_target, target,
     target_match: target === r.expected_target,
-    model: j.model, status: j.status, attempts: j.attempts,
+    model: j.model,
+    status: j.status === 'failed' && failures.some((f) => (f.errors ?? []).some((e) => PROVIDER_LIMIT.test(String(e)))) ? 'provider_limit' : j.status,
+    attempts: j.attempts,
     total_s: ((j.result?.total_ms || 0) / 1000).toFixed(1), llm_s: ((j.result?.llm_ms || 0) / 1000).toFixed(1),
     tokens: j.result?.usage?.total_tokens || 0,
     failure_path: failures.map((f) => f.category).join('>'),
