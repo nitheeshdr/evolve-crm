@@ -38,3 +38,5 @@ echo "=== $(date '+%F %T') ALL DONE"
 # Regenerate every number and both PDFs from the finished results.
 npm run paper && npm run paper:journal && echo "=== $(date '+%F %T') PAPERS REBUILT"
 
+# Publish the final results and PDFs to the paper's repository (github.com/nitheeshdr/evolve-crm).
+git add tests/results paper && git commit -q -m "Final evaluation results and papers" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" && git push -q && echo "=== $(date '+%F %T') RESULTS PUSHED"
