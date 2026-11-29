@@ -272,13 +272,13 @@ of scope.
   \node[comp, dashed, minimum width=20mm] (llm) at (10.75,0.4) {LLM provider\\[-1pt]{\tiny generation only}};
   \node[ucomp, minimum width=26mm] (ui) at (3.6,-1.6) {UI gate\\[-1pt]{\tiny headless Chromium}};
   \node[ucomp, minimum width=26mm] (sbx) at (7.2,-1.6) {Sandbox\\[-1pt]{\tiny process per call, no secrets}};
-  \node[comp, minimum width=38mm, minimum height=26mm] (db) at (14.0,-0.6) {};
+  \node[comp, minimum width=38mm, minimum height=30mm] (db) at (14.0,-0.8) {};
   \node[font=\scriptsize\bfseries, anchor=north] at ($(db.north)+(0,-0.05)$) {PostgreSQL};
   \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny, fill=soft] at (13.15,-0.15) {platform};
   \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny, fill=soft] at (14.85,-0.15) {auth / app};
   \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny] at (13.15,-1.0) {tenant A};
   \node[comp, minimum width=15mm, minimum height=5mm, font=\tiny] at (14.85,-1.0) {tenant B};
-  \node[comp, minimum width=32mm, minimum height=4.5mm, font=\tiny, dashed] (stg) at (14.0,-1.72) {staging replicas (throw-away)};
+  \node[comp, minimum width=32mm, minimum height=4.5mm, font=\tiny, dashed] (stg) at (14.0,-1.8) {staging replicas (throw-away)};
   \begin{scope}[on background layer]
     \node[zone, fill=soft, fit=(browser)(iframe)] (zc) {};
     \node[zone, fill=trusted, fit=(proxy)(web)(worker)] (zt) {};
