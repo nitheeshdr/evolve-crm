@@ -5,3 +5,235 @@ R02 succeeded attempts=1 33.6s tokens=7937
 R11 failed    attempts=3 222.8s tokens=6337 tests>llm>llm
 R12 blocked by provider daily quota: not recorded; stopping (resume later)
 quota reached for openai/gpt-oss-20b; waiting 45 min
+./tests/paper-eval.sh: line 13: 67720 Terminated: 15          sleep 2700
+=== 2026-11-29 15:16:01 models-gpt-oss-20b
+[models-gpt-oss-20b] model=openai/gpt-oss-20b done=3/8
+R12 failed    attempts=3 205.7s tokens=7229 static>llm>llm
+R23 failed    attempts=3 224.8s tokens=13056 static>llm>static
+R24 failed    attempts=3 244.3s tokens=5506 static>llm>llm
+R31 succeeded attempts=1 41.9s tokens=4120 
+R39 succeeded attempts=2 131.5s tokens=12205 tests
+[models-gpt-oss-20b] complete: success 4/8, first-try 3
+=== 2026-11-29 15:30:29 models-qwen3.8-27b
+[models-qwen3.8-27b] model=qwen/qwen3.8-27b done=0/8
+R01 succeeded attempts=1 7.0s tokens=4113 
+R02 succeeded attempts=1 27.7s tokens=3895 
+R11 failed    attempts=2 90.5s tokens=5634 ui>llm
+R12 failed    attempts=1 65.7s tokens=0 llm
+R23 failed    attempts=1 64.2s tokens=0 llm
+R24 failed    attempts=1 63.9s tokens=0 llm
+R31 succeeded attempts=1 33.9s tokens=3490 
+R39 succeeded attempts=1 49.4s tokens=7032 
+[models-qwen3.8-27b] complete: success 4/8, first-try 4
+=== 2026-11-29 15:37:37 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=0/25
+R01 succeeded attempts=1 11.3s tokens=5870 
+R02 succeeded attempts=1 16.0s tokens=7287 
+R03 succeeded attempts=1 55.9s tokens=5459 
+R04 succeeded attempts=1 8.9s tokens=5008 
+R05 failed    attempts=3 221.6s tokens=11518 tests>llm>tests
+R11 succeeded attempts=1 21.8s tokens=5661 
+R12 succeeded attempts=1 19.4s tokens=6227 
+R13 failed    attempts=3 228.5s tokens=14012 static>llm>static
+R14 succeeded attempts=1 34.5s tokens=5514 
+R15 succeeded attempts=3 138.0s tokens=19238 tests>tests
+R23 succeeded attempts=2 95.7s tokens=12177 tests
+R24 succeeded attempts=1 49.0s tokens=6026 
+R25 succeeded attempts=2 59.5s tokens=11068 tests
+R26 succeeded attempts=1 45.4s tokens=5279 
+R27 succeeded attempts=2 78.9s tokens=13047 tests
+R31 succeeded attempts=1 36.5s tokens=4350 
+R32 succeeded attempts=1 5.4s tokens=4219 
+R33 succeeded attempts=1 36.9s tokens=3595 
+R34 succeeded attempts=2 96.1s tokens=12008 tests
+R35 succeeded attempts=1 31.3s tokens=5724 
+R39 succeeded attempts=3 107.5s tokens=17712 static>tests
+R40 succeeded attempts=1 20.1s tokens=5635 
+R41 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 17:56:17 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=22/25
+R41 failed    attempts=3 77.3s tokens=17486 static>tests>tests
+R45 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+./tests/paper-eval.sh: line 13: 81816 Terminated: 15          sleep 2700
+=== 2026-11-29 20:31:37 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=23/25
+R45 succeeded attempts=1 10.8s tokens=6494 
+R46 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 21:17:55 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=24/25
+R46 succeeded attempts=2 34.3s tokens=13358 static
+[main-gpt-oss-120b] complete: success 22/25, first-try 15
+=== 2026-11-29 21:18:37 abl-norepair
+[abl-norepair] model=openai/gpt-oss-120b done=0/8
+R01 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 22:55:44 abl-norepair
+[abl-norepair] model=openai/gpt-oss-120b done=0/8
+R01 succeeded attempts=1 12.2s tokens=5543 
+R02 failed    attempts=1 9.8s tokens=6763 static
+R11 failed    attempts=1 59.1s tokens=6683 tests
+R12 blocked by provider daily quota: not recorded; stopping (resume later)
+quota reached for openai/gpt-oss-120b; waiting 45 min
+=== 2026-11-29 23:23:36 STOPPED by user for UI testing (resume: npm run paper:eval)
+=== 2026-12-08 12:32:00 models-gpt-oss-20b
+[models-gpt-oss-20b] model=openai/gpt-oss-20b done=8/8
+[models-gpt-oss-20b] complete: success 4/8, first-try 3
+=== 2026-12-08 12:32:07 models-qwen3.8-27b
+[models-qwen3.8-27b] model=qwen/qwen3.8-27b done=8/8
+[models-qwen3.8-27b] complete: success 4/8, first-try 4
+=== 2026-12-08 12:32:13 main-gpt-oss-120b
+[main-gpt-oss-120b] model=openai/gpt-oss-120b done=25/25
+[main-gpt-oss-120b] complete: success 22/25, first-try 15
+=== 2026-12-08 12:32:20 abl-norepair
+[abl-norepair] model=openai/gpt-oss-120b done=3/8
+R12 succeeded attempts=1 10.6s tokens=6233 
+R23 failed    attempts=1 8.7s tokens=6020 tests
+R24 succeeded attempts=1 58.6s tokens=6711 
+R31 succeeded attempts=1 22.8s tokens=4063 
+R39 succeeded attempts=1 28.7s tokens=4378 
+[abl-norepair] complete: success 5/8, first-try 5
+=== 2026-12-08 12:34:49 abl-nouicheck
+[abl-nouicheck] model=openai/gpt-oss-120b done=0/8
+=== 2026-12-08 12:35:21 STOPPED: switching provider to NVIDIA
+=== 2026-12-08 12:54:15 models-minimax
+[models-minimax] model=minimaxai/minimax-m3.1-flash done=0/8
+R01 succeeded attempts=2 57.4s tokens=11738 tests
+R02 succeeded attempts=1 11.9s tokens=3424 
+R11 succeeded attempts=2 83.0s tokens=16889 tests
+R12 succeeded attempts=2 125.9s tokens=18636 tests
+R23 succeeded attempts=2 97.1s tokens=17431 tests
+R24 failed    attempts=3 159.9s tokens=29418 tests>tests>tests
+R31 failed    attempts=3 49.0s tokens=14196 tests>tests>tests
+R39 succeeded attempts=2 50.8s tokens=11722 tests
+[models-minimax] complete: success 6/8, first-try 1
+=== 2026-12-08 13:05:16 models-nemotron-lightning
+[models-nemotron-lightning] model=nvidia/nemotron-3.5-lightning-30b-a3b done=0/8
+R01 failed    attempts=3 528.7s tokens=25439 llm>llm>static
+R02 succeeded attempts=2 251.2s tokens=41831 tests
+R11 failed    attempts=3 536.5s tokens=0 llm>llm>llm
+R12 failed    attempts=3 540.0s tokens=0 llm>llm>llm
+R23 failed    attempts=3 218.7s tokens=35213 tests>tests>tests
+R24 succeeded attempts=2 165.2s tokens=24653 tests
+R31 succeeded attempts=3 226.2s tokens=31150 tests>tests
+R39 failed    attempts=3 540.0s tokens=0 llm>llm>llm
+[models-nemotron-lightning] complete: success 3/8, first-try 0
+=== 2026-12-08 13:55:47 main-nemotron-super
+[main-nemotron-super] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=0/25
+R01 succeeded attempts=3 131.3s tokens=29040 tests>tests
+R02 succeeded attempts=3 219.4s tokens=36626 tests>tests
+R03 succeeded attempts=3 191.6s tokens=37117 tests>static
+R04 failed    attempts=3 289.6s tokens=41811 static>static>tests
+R05 failed    attempts=3 399.8s tokens=30022 tests>tests>llm
+R11 succeeded attempts=1 111.5s tokens=15463 
+R12 succeeded attempts=2 152.0s tokens=25638 tests
+R13 succeeded attempts=2 170.2s tokens=30176 static
+R14 succeeded attempts=3 254.8s tokens=42238 static>tests
+R15 succeeded attempts=3 256.0s tokens=41672 tests>tests
+file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39
+    if (Date.now() - t0 > timeoutMs) throw new Error(`job ${jobId} timed out`);
+                                           ^
+
+Error: job 23fd59d3-569a-4aa2-81bb-8a9c96bfb638 timed out
+    at waitJob (file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39:44)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/run-eval.mjs:43:13
+
+Node.js v24.21.0
+runner error (1); retrying in 2 min
+=== 2026-12-08 16:20:21 main-nemotron-super
+[main-nemotron-super] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=10/25
+R23 failed    attempts=3 236.9s tokens=38395 tests>tests>tests
+R24 succeeded attempts=3 195.9s tokens=37924 tests>ui
+R25 succeeded attempts=1 139.1s tokens=17380 
+R26 succeeded attempts=2 143.5s tokens=21589 tests
+R27 failed    attempts=3 267.2s tokens=42092 tests>tests>tests
+R31 succeeded attempts=2 153.1s tokens=23769 tests
+R32 succeeded attempts=2 136.8s tokens=24454 tests
+R33 succeeded attempts=2 52.2s tokens=11280 tests
+R34 failed    attempts=3 238.5s tokens=36095 tests>tests>tests
+R35 succeeded attempts=2 148.7s tokens=26886 tests
+R39 succeeded attempts=2 199.8s tokens=33811 tests
+R40 failed    attempts=3 192.0s tokens=30253 tests>tests>tests
+R41 failed    attempts=3 343.8s tokens=25053 llm>tests>tests
+R45 failed    attempts=3 534.5s tokens=21386 tests>llm>llm
+R46 failed    attempts=3 238.3s tokens=39285 tests>tests>tests
+[main-nemotron-super] complete: success 16/25, first-try 2
+=== 2026-12-08 17:14:44 abl-norepair
+[abl-norepair] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=0/8
+R01 failed    attempts=1 107.0s tokens=11759 tests
+R02 failed    attempts=1 128.0s tokens=15907 tests
+R11 failed    attempts=1 145.1s tokens=15880 tests
+R12 failed    attempts=1 117.8s tokens=17119 tests
+R23 failed    attempts=1 57.5s tokens=0 llm
+R24 failed    attempts=1 108.1s tokens=16235 tests
+R31 failed    attempts=1 621.9s tokens=0 llm
+file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39
+    if (Date.now() - t0 > timeoutMs) throw new Error(`job ${jobId} timed out`);
+                                           ^
+
+Error: job c0200dec-71d0-4a22-8de9-8d7cf76542e0 timed out
+    at waitJob (file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/lib.mjs:39:44)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nitheeshdr/Downloads/Code/Saas-Research/tests/run-eval.mjs:43:13
+
+Node.js v24.21.0
+runner error (1); retrying in 2 min
+=== 2026-12-08 17:54:17 abl-norepair
+[abl-norepair] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=7/8
+R39 failed    attempts=1 90.0s tokens=12027 tests
+[abl-norepair] complete: success 0/8, first-try 0
+=== 2026-12-08 17:55:53 abl-nouicheck
+[abl-nouicheck] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=0/8
+R01 succeeded attempts=2 126.5s tokens=21767 tests
+R02 succeeded attempts=2 118.1s tokens=19253 tests
+R11 succeeded attempts=3 275.8s tokens=41298 static>tests
+R12 succeeded attempts=2 164.4s tokens=27768 tests
+R23 failed    attempts=3 166.2s tokens=28083 tests>tests>tests
+R24 succeeded attempts=3 327.1s tokens=40601 tests>tests
+R31 succeeded attempts=2 100.9s tokens=18251 tests
+R39 failed    attempts=3 233.3s tokens=41683 tests>tests>tests
+[abl-nouicheck] complete: success 6/8, first-try 0
+=== 2026-12-08 18:21:30 abl-nostaging
+[abl-nostaging] model=nvidia/nemotron-3.5-super-vl-120b-a12b done=0/8
+R01 succeeded attempts=1 169.2s tokens=22028 
+R02 succeeded attempts=1 78.6s tokens=13027 
+R11 succeeded attempts=1 128.1s tokens=15342 
+R12 succeeded attempts=1 143.3s tokens=16736 
+R23 succeeded attempts=1 101.2s tokens=15073 
+R24 succeeded attempts=1 171.3s tokens=20520 
+R31 succeeded attempts=1 137.6s tokens=12855 
+R39 succeeded attempts=2 272.2s tokens=11747 llm
+[abl-nostaging] complete: success 8/8, first-try 7
+=== 2026-12-08 18:45:52 ALL DONE
+
+> evolve-crm@0.1.0 paper
+> node tests/paper-stats.mjs && cd paper && tectonic -X compile paper.tex && cp paper.pdf Evolve-paper.pdf && echo "paper/Evolve-paper.pdf"
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: SocketError: other side closed
+      at Socket.onHttpSocketEnd (node:internal/deps/undici/undici:7833:26)
+      at Socket.emit (node:events:526:24)
+      at endReadableNT (node:internal/streams/readable:1764:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 54988,
+      remoteAddress: '127.0.0.1',
+      remotePort: 4000,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 496,
+      bytesRead: 0
+    }
+  }
+}
+
+Node.js v24.21.0

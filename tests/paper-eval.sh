@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reduced-scope evaluation for the paper on the Groq free tier (200k tokens/day per model).
+# Reduced-scope evaluation for the paper on NVIDIA's hosted API (OpenAI-compatible; set LLM_BASE_URL in .env).
 # Resumable: each step skips finished requests; when a model's daily quota is hit the step
 # exits 75 and this script waits, then retries. Safe to stop and restart at any time.
 #   nohup ./tests/paper-eval.sh > tests/results/paper-eval.log 2>&1 &
@@ -26,17 +26,17 @@ step() { # label model repair staging ui only
   done
 }
 export EVAL_PAUSE_MS=1500
-# Other models first (separate quotas) while gpt-oss-120b's daily window recovers.
-step models-gpt-oss-20b    openai/gpt-oss-20b  false false false "$SUB"
-step models-qwen3.8-27b    qwen/qwen3.8-27b    false false false "$SUB"
-step main-gpt-oss-120b     openai/gpt-oss-120b false false false "$MAIN"
-step abl-norepair          openai/gpt-oss-120b true  false false "$SUB"
-step abl-nouicheck         openai/gpt-oss-120b false false true  "$SUB"
-step abl-nostaging         openai/gpt-oss-120b false true  false "$SUB"
+step models-minimax            minimaxai/minimax-m3.1-flash           false false false "$SUB"
+step models-nemotron-lightning nvidia/nemotron-3.5-lightning-30b-a3b  false false false "$SUB"
+step main-nemotron-super       nvidia/nemotron-3.5-super-vl-120b-a12b false false false "$MAIN"
+step abl-norepair              nvidia/nemotron-3.5-super-vl-120b-a12b true  false false "$SUB"
+step abl-nouicheck             nvidia/nemotron-3.5-super-vl-120b-a12b false false true  "$SUB"
+step abl-nostaging             nvidia/nemotron-3.5-super-vl-120b-a12b false true  false "$SUB"
 docker compose up -d engine >/dev/null 2>&1   # restore .env defaults
 echo "=== $(date '+%F %T') ALL DONE"
 # Regenerate every number and both PDFs from the finished results.
 npm run paper && npm run paper:journal && echo "=== $(date '+%F %T') PAPERS REBUILT"
 
+[[ -n "${NO_PUSH:-}" ]] && exit 0
 # Publish the final results and PDFs to the paper's repository (github.com/nitheeshdr/evolve-crm).
 git add tests/results paper && git commit -q -m "Final evaluation results and papers" && git push -q && echo "=== $(date '+%F %T') RESULTS PUSHED"

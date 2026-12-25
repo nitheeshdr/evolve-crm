@@ -32,9 +32,9 @@ const loadAll = (label) => {
 // model: excluded from every rate, and counted for the text.
 const loadRun = (label) => loadAll(label).filter((r) => r.status !== 'provider_limit');
 const providerLimited = (label) => loadAll(label).filter((r) => r.status === 'provider_limit' && SUB.has(r.id)).length;
-const mainRows = loadRun('main-gpt-oss-120b');
+const mainRows = loadRun('main-nemotron-super');
 const full = mainRows.filter((r) => MAIN.has(r.id));
-const rows = [full, ...['abl-norepair', 'abl-nouicheck', 'abl-nostaging', 'models-gpt-oss-20b', 'models-qwen3.8-27b'].map(loadRun)].flat();
+const rows = [full, ...['abl-norepair', 'abl-nouicheck', 'abl-nostaging', 'models-minimax', 'models-nemotron-lightning'].map(loadRun)].flat();
 const byLabel = (l) => (l === 'main' ? full : loadRun(l));
 const requests = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'requests.json'), 'utf8'));
 const subset = SUB;
@@ -102,7 +102,7 @@ def('MainSampleText', full.length >= MAIN.size
   : `On the first ${full.length} completed requests of a planned stratified sample of ${MAIN.size} (evaluation in progress)`);
 const pending = [];
 if (full.length < MAIN.size) pending.push(`main study ${full.length}/${MAIN.size}`);
-for (const [l, nm] of [['abl-norepair', 'no-repair'], ['abl-nouicheck', 'no-UI-gate'], ['abl-nostaging', 'no-staging'], ['models-gpt-oss-20b', 'gpt-oss-20b'], ['models-qwen3.8-27b', 'qwen3.8-27b']]) {
+for (const [l, nm] of [['abl-norepair', 'no-repair'], ['abl-nouicheck', 'no-UI-gate'], ['abl-nostaging', 'no-staging'], ['models-minimax', 'minimax-m3.1-flash'], ['models-nemotron-lightning', 'nemotron-3.5-lightning-30b']]) {
   const n = sub(l).length; if (n < SUB.size) pending.push(`${nm} ${n}/${SUB.size}`);
 }
 def('EvalStatus', pending.length ? `\\textbf{Note:} the evaluation was still in progress when this version was generated (${pending.join(', ')}).` : '');
@@ -117,7 +117,7 @@ const comp = Object.entries(requests.reduce((m, r) => ((m[r.category] = (m[r.cat
 def('BenchComposition', comp);
 
 const cats = ['fields', 'page', 'record-tab', 'widget', 'replace', 'workflow'];
-let t = ['\\begin{table}[t]', '\\centering', '\\caption{RQ1: results by request category (full pipeline, gpt-oss-120b).}', '\\label{tab:category}', '\\footnotesize',
+let t = ['\\begin{table}[t]', '\\centering', '\\caption{RQ1: results by request category (full pipeline, nemotron-3.5-super-vl-120b).}', '\\label{tab:category}', '\\footnotesize',
   '\\begin{tabular}{@{}lrrrrr@{}}', '\\toprule', 'Category & $n$ & Success & First try & Target & Med.\\ s \\\\', '\\midrule'];
 for (const c of cats) {
   const s = stats(full.filter((r) => r.category === c));
@@ -145,8 +145,21 @@ fs.writeFileSync(path.join(out, 'table-category.tex'), t.join('\n'));
 const failList = Object.entries(F.fails).sort((a, b) => b[1] - a[1]);
 const failText = failList.length ? failList.map(([c, n]) => `${tex(c.replace(/_/g, ' '))} (${n})`).join(', ') : 'none';
 const repaired = F.ok - F.first;
+// One recurring first-attempt error is counted from the job records and disclosed.
+let firstFailed = 0; let noDb = 0;
+if (process.env.PAPER_DRAFT !== '1') {
+  for (const r of full) {
+    const f = (await call(`/jobs/${r.job}`)).result?.failures ?? [];
+    if (!f.length) continue;
+    firstFailed++;
+    if ((f[0].errors ?? []).some((e) => /\bdb is not defined\b/.test(String(e)))) noDb++;
+  }
+}
+const dbText = noDb
+  ? ` Of the ${firstFailed} requests whose first attempt failed, ${noDb} raised \\texttt{db is not defined}. The runtime passes the database handle as \\texttt{req.db}, but our generation prompt shows calls to \\texttt{db.query} without that prefix, so the model often treated it as a global. This is a defect in our prompt rather than a limit of the model, and it lowers the first-try rate.`
+  : '';
 def('FullNarrative', F.n
-  ? `Across ${F.n} requests the full pipeline deployed ${F.ok} add-ons (${pct(F.ok, F.n)}); ${F.first} succeeded on the first attempt and ${repaired} more after repair, with ${fmt(F.meanAttempts, 2)} attempts per request on average. The median request took ${fmt(F.medS)}\\,s and ${fmt(F.medTok)} tokens. The agent chose the expected extension point in ${pct(F.target, F.n)} of requests. Gate failures across all attempts were: ${failText}.`
+  ? `Across ${F.n} requests the full pipeline deployed ${F.ok} add-ons (${pct(F.ok, F.n)}); ${F.first} succeeded on the first attempt and ${repaired} more after repair, with ${fmt(F.meanAttempts, 2)} attempts per request on average. The median request took ${fmt(F.medS)}\\,s and ${fmt(F.medTok)} tokens. The agent chose the expected extension point in ${pct(F.target, F.n)} of requests. Gate failures across all attempts were: ${failText}.${dbText}`
   : 'Results pending.');
 
 // ---------- RQ2 ----------
@@ -179,7 +192,7 @@ const [fs0, nr, ns, nu] = configs.map(([, rs]) => stats(rs));
 }
 
 // ---------- RQ3 ----------
-const modelsAll = [['gpt-oss-120b', full.filter((r) => subset.has(r.id))], ['gpt-oss-20b', sub('models-gpt-oss-20b')], ['qwen3.8-27b', sub('models-qwen3.8-27b')]]
+const modelsAll = [['nemotron-3.5-super-vl-120b', full.filter((r) => subset.has(r.id))], ['minimax-m3.1-flash', sub('models-minimax')], ['nemotron-3.5-lightning-30b', sub('models-nemotron-lightning')]]
   .filter(([, rs]) => rs.length);
 // Fair comparison: only requests that EVERY model has completed.
 const common = modelsAll.length ? modelsAll.map(([, rs]) => new Set(rs.map((r) => r.id))).reduce((a, b) => new Set([...a].filter((x) => b.has(x)))) : new Set();
@@ -197,11 +210,16 @@ const ms = models.map(([m, rs]) => [m, stats(rs)]).filter(([, st]) => st.n);
 {
   const parts = [];
   if (ms.length > 1) {
-    parts.push(`Table~\\ref{tab:models} compares three models served by the same provider on the ${common.size} requests that all of them have completed so far: ${ms.map(([m, st]) => `\\texttt{${tex(m)}} deployed ${st.ok} of ${st.n}`).join(', ')}.`);
-    const full8 = modelsAll.filter(([m]) => m !== 'gpt-oss-120b').map(([m, rs]) => [m, stats(rs)]);
+    parts.push(`Table~\\ref{tab:models} compares three models served by the same provider on the ${common.size} requests that all of them completed: ${ms.map(([m, st]) => `\\texttt{${tex(m)}} deployed ${st.ok} of ${st.n}`).join(', ')}.`);
+    const full8 = modelsAll.filter(([m]) => m !== 'nemotron-3.5-super-vl-120b').map(([m, rs]) => [m, stats(rs)]);
     if (full8.length) parts.push(`On the full ${subset.size}-request subset, ${full8.map(([m, st]) => `\\texttt{${tex(m)}} deployed ${st.ok} of ${st.n}`).join(' and ')}.`);
-    const lim = [['gpt-oss-20b', providerLimited('models-gpt-oss-20b')], ['qwen3.8-27b', providerLimited('models-qwen3.8-27b')]].filter(([, n]) => n);
-    if (lim.length) parts.push(`${lim.map(([m, n]) => `For \\texttt{${tex(m)}}, ${n} request${n > 1 ? 's' : ''}`).join(' and ')} could not be completed because the provider's free tier caps that model's output per minute below what one add-on needs; we exclude ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} rather than count ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} as failures. These are likely the requests that need the longest outputs, so the comparison on the remaining requests may favour that model.`);
+    const lim = [['minimax-m3.1-flash', providerLimited('models-minimax')], ['nemotron-3.5-lightning-30b', providerLimited('models-nemotron-lightning')]].filter(([, n]) => n);
+    if (lim.length) parts.push(`${lim.map(([m, n]) => `For \\texttt{${tex(m)}}, ${n} request${n > 1 ? 's' : ''}`).join(' and ')} could not be completed because the provider limits that model's output below what one add-on needs; we exclude ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} rather than count ${lim.length > 1 || lim[0][1] > 1 ? 'them' : 'it'} as failures. These are likely the requests that need the longest outputs, so the comparison on the remaining requests may favour that model.`);
+    // Calls that timed out or returned no parseable answer count as failures, and are disclosed.
+    for (const [m, rs] of modelsAll) {
+      const n = rs.filter((r) => r.status !== 'succeeded' && /\bllm\b/.test(r.failure_path)).length;
+      if (n) parts.push(`For \\texttt{${tex(m)}}, ${n} failed request${n > 1 ? 's' : ''} included model calls that exceeded the 180\\,s limit or returned no parseable answer. We count ${n > 1 ? 'these as failures' : 'this as a failure'}, so the result reflects serving latency as well as code quality.`);
+    }
     parts.push('Every gate is independent of the model, so a weaker model shows up as more repair attempts and failed requests, while the same checks still decide what is deployed. With samples this small, the ordering of models is indicative only.');
   }
   def('ModelNarrative', parts.length ? parts.join(' ') : 'Results pending.');
